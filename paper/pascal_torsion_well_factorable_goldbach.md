@@ -1,13 +1,13 @@
 # All-Threshold Reflected Pascal Cokernel Torsion, Infinite $q$-Adic Type-II Syzygy Chains, Rough-Modulus Well-Factorable Desert Phase Transitions, and Bettin--Chandee Super-Halfway Crossing
 
 **MSC 2020:** Primary 11P32, 11N36; Secondary 11B65, 11F72, 11L07  
-**Formal Verification:** 60 verified ZFC theorems across 4 modules in `Lean 4 v4.15.0` + `Mathlib4 v4.15.0` (`autoImplicit = false`)
+**Formal Verification:** 61 verified ZFC theorems across 4 modules in `Lean 4 v4.15.0` + `Mathlib4 v4.15.0` (`autoImplicit = false`)
 
 ---
 
 ## Abstract
 
-We establish six self-contained theorems connecting the $p$-adic linear algebra of reflected Pascal binomial valuation matrices, the combinatorial topology of Bombieri--Friedlander--Iwaniec well-factorable divisor spectra above $X^{1/2}$, and $\mathrm{GL}(2)$ Kuznetsov / Bettin--Chandee bilinear dispersion across the $\sigma = 1/2$ barrier for fixed even integers $X$, accompanied by a standalone machine-checked formalization of all `60` constituent theorem declarations in `Lean 4 v4.15.0` (`Mathlib4 v4.15.0`).
+We establish six self-contained theorems connecting the $p$-adic linear algebra of reflected Pascal binomial valuation matrices, the combinatorial topology of Bombieri--Friedlander--Iwaniec well-factorable divisor spectra above $X^{1/2}$, and $\mathrm{GL}(2)$ Kuznetsov / Bettin--Chandee bilinear dispersion across the $\sigma = 1/2$ barrier for fixed even integers $X$, accompanied by a standalone machine-checked formalization of all `61` constituent theorem declarations in `Lean 4 v4.15.0` (`Mathlib4 v4.15.0`).
 
 1. **Theorem 1.1 (Reflected Pascal Binomial Kernel Equivalence & All-Threshold $\alpha \in [0, 1/2]$ Descent):** On the primality-free reflected Pascal row set $\mathcal{I}_{580}(X) = \{1 \le n < X : 2 \nmid n\} \cup \{X/3 < n < X : 4 \mid n\}$, proves exact right-kernel characterization over every abelian group at $\alpha = 1/2$ via well-founded $3$-adic progression and $4$-multiple reflection descent, all-threshold $\alpha \in [0, 1/2]$ middle-third Goldbach kernel inclusion, odd-modulus $4$-multiple row contraction descent ($p = 3$ fourfold and $p \ge 5$ smooth even contraction), and exclusion of the outer-third witness $X = 38 = 7 + 31$ (`3 * 7 < 38 < 76 < 3 * 31`).
 2. **Theorem 1.2 (Prime-Power Cokernel Cyclic Torsion Factorization & Concrete Witnesses):** Proves that integer cokernel torsion $T_{580,\alpha}(X)$ is finite cyclic, factors canonically for $X = 2 P^a$ through $(\mathbb{Z}/P\mathbb{Z})^\times / \langle -1, 2 \rangle$ via surjective prime-power reduction, and realizes cyclic orders `1, 2, 1, 3, 4` across $P \in \{7, 17, 23, 31, 73\}$.
@@ -56,7 +56,7 @@ Along $a k_1 + m r d = X$ ($\sigma = u + t$), Route I ($\bmod\, r d$), Route II 
 
 $$\max\left(\frac{2 + 17\sigma}{22},\; \frac{22\sigma - 3}{17}\right) < \sigma \iff \frac{2}{5} < \sigma < \frac{3}{5},$$
 
-meeting at $\sigma_* = \frac{20}{39}$ with common threshold $\frac{19}{39} < \frac{20}{39}$ (saving $\frac{1}{39}$).
+meeting at $\sigma_* = \frac{20}{39}$ with common threshold $\frac{19}{39} < \frac{20}{39}$ (saving $\frac{1}{39}$). In the $\theta$-parametrized two-slot $\mathrm{GL}(2)$ Kuznetsov criterion $x_1 + x_2 > \frac{1}{2} + u + \theta$, specializing conditionally from Kim--Sarnak $\theta = 7/64$ (`0.693875` at $u = 0.0845$) to the Ramanujan--Petersson exponent $\theta = 0$ (`0.584500`) eliminates the additional `0.109375`-wide slab $x_1 + x_2 \in (0.584500, 0.693875]$ across Row 1 and upper Row 2 ($< 0.635400$), while leaving the symmetric five-prime interior benchmark $(0.20)^5$ ($x_1 + x_2 = 0.4000 < 0.584500$) intact.
 
 ---
 

@@ -433,6 +433,13 @@ int main() {
     }
 
     // Verify modular-inverse reciprocity well-spacing on V = 29 across all 2 <= l1 < l2 < 29
+    // and Remark 1.8 theta = 0 Ramanujan-Petersson vs theta = 7/64 slab contraction
+    const double thresh_ks = 0.5 + u_69d + theta_ks;
+    const double thresh_rp = 0.5 + u_69d + 0.0;
+    require_true(std::abs((thresh_ks - thresh_rp) - (7.0 / 64.0)) < 1e-15,
+        "Ramanujan theta=0 threshold shift 7/64 check failed");
+    require_true((thresh_rp < 0.6354) and (0.40 < thresh_rp),
+        "Ramanujan theta=0 upper Row-2 capture and (0.20)^5 survival check failed");
     const int V_test = 29;
     std::vector<double> fracs(V_test, 0.0);
     for (int l = 2; l < V_test; ++l) {
@@ -548,7 +555,7 @@ foreach ($lf in $leanFiles) {
     }
 }
 Write-Output ("  Lean files={0} | Lean theorems={1} | ForbiddenTokenHits={2}" -f $leanFiles.Count, $leanThmTotal, $forbiddenTokenHits)
-if (($leanThmTotal -ne 60) -or ($forbiddenTokenHits -ne 0)) {
+if (($leanThmTotal -ne 61) -or ($forbiddenTokenHits -ne 0)) {
     throw "Lean static audit failed"
 }
 

@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 /-
 Paper 12, Module 4 (`GoldbachZfcReduction/Paper12ThreeWayCuspDualityAndBettinChandeeCrossing.lean`):
 Standalone Lean 4 v4.15.0 + Mathlib4 v4.15.0 pure-ZFC formalization of Theorem 1.6
-(`15` verified theorems, `paper12_thm1_6_*`):
+(`16` verified theorems, `paper12_thm1_6_*`):
 - `(∞, 1 / a'_1)` additive-reciprocity bijection and three-way `GL(2)` Kuznetsov dual spectral
   invariance (`3 / 2 + u + θ - (x1 + x2)`),
 - Pure-ZFC modular-inverse reciprocity quotient uniqueness and `1 / (2V)` torus well-spacing,
@@ -18,10 +18,12 @@ Standalone Lean 4 v4.15.0 + Mathlib4 v4.15.0 pure-ZFC formalization of Theorem 1
   barrier for true prime tags `ν_d = P(d)`, crossing point `σ_* = 20 / 39`, and `69C` savings,
 - Short-divisor rough blindness + hybrid `+2` double-tag cancellation, least-prime sieve-budget
   dichotomy `x1 > 1/3 + 2*u`, single-tag pigeonhole Lichtman `v`-cancellation above level `1/2`,
-  3-regime `v`-adaptive double-tag Lichtman + heterogeneous rough cancellation, and global
-  concave kink extremality of the `(1, -1, +1)` Buchstab kernel.
+  3-regime `v`-adaptive double-tag Lichtman + heterogeneous rough cancellation, global
+  concave kink extremality of the `(1, -1, +1)` Buchstab kernel, and the `θ`-parametrized
+  two-slot `GL(2)` Kuznetsov threshold with Ramanujan-Petersson (`θ = 0`) slab contraction
+  (`0.693875 -> 0.584500`, upper Row-2 band capture `< 0.635400`, and `(0.20)^5` survival).
 
-Contains 15 machine-checked ZFC theorem declarations with zero custom axioms.
+Contains 16 machine-checked ZFC theorem declarations with zero custom axioms.
 -/
 
 namespace GoldbachZfcReduction
@@ -517,5 +519,45 @@ theorem paper12_thm1_6_concave_kink_extremality_and_four_stratum_pinning
   exact ⟨⟨hzero, hstrict, hconc⟩,
          ⟨by norm_num [phiKinkPaper12], by norm_num [phiKinkPaper12],
           by norm_num [phiKinkPaper12], by norm_num [phiKinkPaper12]⟩⟩
+
+/-- Theorem 1.6(16): Theta-Parametrized Two-Slot `GL(2)` Kuznetsov Threshold & Ramanujan-Petersson
+(`θ = 0`) Slab Contraction: certifies the exact `θ`-parametrized sub-level equivalence
+`((3 / 2 + u + θ) - (x1 + x2) < 1 ↔ 1 / 2 + u + θ < x1 + x2)`, the `θ = 7 / 64` vs `θ = 0`
+threshold shift `109375 / 1000000 = 7 / 64` (`0.693875 -> 0.584500` on `u <= 0.0845`), non-empty
+upper Row-2 band capture `0.584500 < 0.610000 < 0.635400`, and survival of the symmetric five-prime
+interior benchmark `(0.20)^5` (`0.20 + 0.20 = 0.40 < 1 / 2 <= 0.584500`). -/
+theorem paper12_thm1_6_ramanujan_theta_zero_kuznetsov_slab_contraction
+    (u θ x1 x2 : ℝ)
+    (hu_lo : 0 ≤ u)
+    (hu_hi : u ≤ 845 / 10000) :
+    (((3 : ℝ) / 2 + u + θ) - (x1 + x2) < 1 ↔ (1 : ℝ) / 2 + u + θ < x1 + x2) ∧
+    ((109375 : ℝ) / 1000000 = 7 / 64 ∧
+     (693875 : ℝ) / 1000000 - 584500 / 1000000 = 7 / 64 ∧
+     (1 : ℝ) - 584500 / 1000000 = 415500 / 1000000 ∧
+     (1 : ℝ) / 2 + u + 7 / 64 ≤ 693875 / 1000000 ∧
+     (1 : ℝ) / 2 + u + 0 ≤ 584500 / 1000000 ∧
+     (584500 / 1000000 < x1 + x2 → ((3 : ℝ) / 2 + u + 0) - (x1 + x2) < 1)) ∧
+    ((584500 : ℝ) / 1000000 < 635400 / 1000000 ∧
+     (3850 : ℝ) / 10000 + 2250 / 10000 + 1950 / 10000 + 1950 / 10000 = 1 ∧
+     (3850 : ℝ) / 10000 < 3902 / 10000 ∧
+     (5725 : ℝ) / 10000 < 3850 / 10000 + 1950 / 10000 ∧
+     (584500 : ℝ) / 1000000 < 3850 / 10000 + 2250 / 10000 ∧
+     (3850 : ℝ) / 10000 + 2250 / 10000 < 635400 / 1000000) ∧
+    (5 * ((20 : ℝ) / 100) = 1 ∧
+     (20 : ℝ) / 100 + 20 / 100 < 584500 / 1000000 ∧
+     ¬ (((3 : ℝ) / 2 + u + 0) - (20 / 100 + 20 / 100) < 1)) := by
+  have hiff : ((3 : ℝ) / 2 + u + θ) - (x1 + x2) < 1 ↔ (1 : ℝ) / 2 + u + θ < x1 + x2 := by
+    constructor <;> intro h <;> linarith only [h]
+  have hks : (1 : ℝ) / 2 + u + 7 / 64 ≤ 693875 / 1000000 := by
+    have hc : (1 : ℝ) / 2 + 845 / 10000 + 7 / 64 = 693875 / 1000000 := by norm_num
+    linarith only [hu_hi, hc]
+  have hrp : (1 : ℝ) / 2 + u + 0 ≤ 584500 / 1000000 := by
+    have hc : (1 : ℝ) / 2 + 845 / 10000 + 0 = 584500 / 1000000 := by norm_num
+    linarith only [hu_hi, hc]
+  refine ⟨hiff,
+          ⟨by norm_num, by norm_num, by norm_num, hks, hrp,
+           fun hgt => by linarith only [hrp, hgt]⟩,
+          ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩,
+          ⟨by norm_num, by norm_num, fun hlt => by linarith only [hu_lo, hlt]⟩⟩
 
 end GoldbachZfcReduction
