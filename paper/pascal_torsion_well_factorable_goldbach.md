@@ -1,6 +1,5 @@
 # All-Threshold Reflected Pascal Cokernel Torsion, Infinite $q$-Adic Type-II Syzygy Chains, Rough-Modulus Well-Factorable Desert Phase Transitions, and Bettin--Chandee Super-Halfway Crossing
 
-**Authors:** [Author Name]  
 **MSC 2020:** Primary 11P32, 11N36; Secondary 11B65, 11F72, 11L07  
 **Formal Verification:** 60 verified ZFC theorems across 4 modules in `Lean 4 v4.15.0` + `Mathlib4 v4.15.0` (`autoImplicit = false`)
 
@@ -12,7 +11,7 @@ We establish six self-contained theorems connecting the $p$-adic linear algebra 
 
 1. **Theorem 1.1 (Reflected Pascal Binomial Kernel Equivalence & All-Threshold $\alpha \in [0, 1/2]$ Descent):** On the primality-free reflected Pascal row set $\mathcal{I}_{580}(X) = \{1 \le n < X : 2 \nmid n\} \cup \{X/3 < n < X : 4 \mid n\}$, proves exact right-kernel characterization over every abelian group at $\alpha = 1/2$ via well-founded $3$-adic progression and $4$-multiple reflection descent, all-threshold $\alpha \in [0, 1/2]$ middle-third Goldbach kernel inclusion, odd-modulus $4$-multiple row contraction descent ($p = 3$ fourfold and $p \ge 5$ smooth even contraction), and exclusion of the outer-third witness $X = 38 = 7 + 31$ (`3 * 7 < 38 < 76 < 3 * 31`).
 2. **Theorem 1.2 (Prime-Power Cokernel Cyclic Torsion Factorization & Concrete Witnesses):** Proves that integer cokernel torsion $T_{580,\alpha}(X)$ is finite cyclic, factors canonically for $X = 2 P^a$ through $(\mathbb{Z}/P\mathbb{Z})^\times / \langle -1, 2 \rangle$ via surjective prime-power reduction, and realizes cyclic orders `1, 2, 1, 3, 4` across $P \in \{7, 17, 23, 31, 73\}$.
-3. **Theorem 1.3 (Kummer $q$-Adic Syzygy Support Rigidity & Infinite Type-II Euler Leakage Chains):** Proves symmetric Goldbach all-valuation-zero collapse, divisor-prime carry vanishing on unit rows, impossibility of singleton and weight-2 antisymmetric syzygies, weight-2 symmetric $\iff$ Goldbach equivalence, weight-4 center identity, and the **Exact Common Even-Multiplier Euler Factorization** $(1 + k p_1)(1 + k p_2) = 1 + k X = (1 + k q_1)(1 + k q_2)$ ($k \ge 2$ even) generating infinite $q$-adic Type-II leakage chains anchored at $X = 262 = 29 + 233 = 73 + 189 = 5 + 257$ (`1 + 2 * 262 = 525`), contrasted with the Type-I autonomous witness $X = 6142$.
+3. **Theorem 1.3 (Kummer $q$-Adic Syzygy Support Rigidity & Infinite Type-II Euler Leakage Chains):** Proves symmetric Goldbach all-valuation-zero collapse, divisor-prime carry vanishing on unit rows, impossibility of singleton and weight-2 antisymmetric syzygies, weight-2 symmetric $\iff$ Goldbach equivalence, weight-4 center identity, and the **Exact Common Even-Multiplier Euler Factorization** $(1 + k p_1)(1 + k p_2) = 1 + k X = (1 + k q_1)(1 + k q_2)$ ($k \ge 2$ even), yielding an unconditional infinite $5$-adic integer Euler syzygy chain $X_m = (525 m - 1)/2$ ($m \equiv 1 \pmod 4$) anchored at the prime-row Type-II leakage witness $X_1 = 262 = 29 + 233 = 73 + 189 = 5 + 257$ (`1 + 2 * 262 = 525`, with prime-realized members tabulated in Table 2A), contrasted with the Type-I autonomous witness $X = 6142$.
 4. **Theorem 1.4 (Sorted Subset-Sum Max-Gap Criterion & Sharp $2/3$ and $3/4$ Semiprime Barriers):** Proves the sorted divisor subset-sum max-gap equivalence $x_S + \Delta_{\max}(S) \le \vartheta$ for Bombieri--Friedlander--Iwaniec well-factorability, the pigeonhole binary-cascade threshold $\vartheta > 2^{r-1}/(2^r - 1)$, interpolated triple-prime cascade unlocking across $\vartheta \in (4/7, 3/5]$, and sharp $2/3$ universal and $3/4$ balanced half-scale semiprime barriers.
 5. **Theorem 1.5 (Universal Rough-Modulus Well-Factorable Desert Phase Transition & Two-Chart Subset Stepping):** Proves that $\tau_0$-rough moduli above $X^{1/2}$ are never well-factorable whenever $1/2 \le \vartheta < 1/2 + \tau_0$ (forcing $r \ge 3$ factor cascades when $\tau_0 < \vartheta - 1/2$ for $\vartheta < 2/3$), together with the pure-ZFC inductive greedy subset-sum divisor dichotomy, two-chart $s \neq 2$ all-column extinction on $[0.3790, 0.5975]$, and automatic subset-sum stepping into Maynard's Proposition 5.2 triangle.
 6. **Theorem 1.6 (Three-Way Cusp Duality, Modular-Inverse Well-Spacing & Bettin--Chandee Super-Halfway Crossing):** Establishes the $(\infty, 1/a_1')$ additive-reciprocity bijection and three-way $\mathrm{GL}(2)$ Kuznetsov dual spectral invariance $\mathcal{E}_{\mathrm{dual}} = 3/2 + u + \theta - (x_1 + x_2)$, deterministic $1/(2V)$ modular-inverse torus well-spacing, `69D` $10.4\times$ two-slot Row-1 contraction and `72.30%` Bezout--Kuznetsov--Weil Row-2 elimination, the **Bettin--Chandee True-Prime-Tag Super-Halfway Single-Slot Crossing** $\max(\frac{2+17\sigma}{22}, \frac{22\sigma-3}{17}) < \sigma \iff \sigma \in (2/5, 3/5)$, single-tag pigeonhole Lichtman $v$-cancellation above level $1/2$, and global concave-kink extremality of the $(1, -1, +1)$ Buchstab kernel.
@@ -41,7 +40,7 @@ On unit primes $\mathcal{P}(X) = \{p \in \mathbb{P} : p < X,\, p \nmid X\}$, wei
 
 $$(X - p_1)(X - p_2)(q_1 q_2) = (X - q_1)(X - q_2)(p_1 p_2) \iff \exists\, k \ge 2 \text{ even},\; (1 + k p_1)(1 + k p_2) = 1 + k X = (1 + k q_1)(1 + k q_2).$$
 
-For every $m \ge 1$ with $m \equiv 1 \pmod 4$, $X_m = (525 m - 1)/2$ is even and satisfies $(1 + 2\cdot 3)(1 + 2 p_{2,m}) = 1 + 2 X_m = 525 m = (1 + 2\cdot 7)(1 + 2 q_{2,m})$ with $p_{2,m} = (75 m - 1)/2$ and $q_{2,m} = (35 m - 1)/2$, anchored at $X_1 = 262 = 29 + 233 = 73 + 189 = 5 + 257$ (`1 + 2 * 262 = 525`).
+For every $m \ge 1$ with $m \equiv 1 \pmod 4$, $X_m = (525 m - 1)/2$ is even and the odd integers $p_{2,m} = (75 m - 1)/2$ and $q_{2,m} = (35 m - 1)/2$ unconditionally satisfy $(1 + 2\cdot 3)(1 + 2 p_{2,m}) = 1 + 2 X_m = 525 m = (1 + 2\cdot 7)(1 + 2 q_{2,m})$, anchored at $X_1 = 262 = 29 + 233 = 73 + 189 = 5 + 257$ (`1 + 2 * 262 = 525`) and yielding weight-$4$ prime-row syzygies whenever $p_{2,m}$ and $q_{2,m}$ are simultaneously prime (Table 2A).
 
 ### 1.3 Sorted Subset-Sum Max-Gap Criterion and Well-Factorable Deserts (Theorems 1.4 & 1.5)
 
@@ -90,7 +89,7 @@ meeting at $\sigma_* = \frac{20}{39}$ with common threshold $\frac{19}{39} < \fr
 | 89 | 178 | 1, 1, 1, 1 | 11 | 22 | 4 |
 | 97 | 194 | 1, 1, 1, 1 | 48 | 48 | 2 |
 
-### Table 2A: Infinite Type-II Euler Syzygy Chain Anchored at $X_1 = 262$ ($k = 2$, $1 + 2 X_m = 525 m$)
+### Table 2A: Prime-Realized Members of the Type-II Euler Syzygy Chain Anchored at $X_1 = 262$ ($k = 2$, $1 + 2 X_m = 525 m$)
 
 | $m$ | $X_m$ | $(p_1, p_{2,m})$ | $(q_1, q_{2,m})$ | $1 + 2 X_m$ | $5$-Adic Leakage |
 | ---: | ---: | :---: | :---: | ---: | :---: |

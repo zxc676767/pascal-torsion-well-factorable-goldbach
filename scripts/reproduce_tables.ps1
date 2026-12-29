@@ -214,6 +214,43 @@ int main() {
     require_true(is_prime_int(7) and is_prime_int(31) and (7 + 31 == 38) and (3 * 7 < 38) and (76 < 3 * 31),
         "Outer-third X=38 witness failed");
 
+    // Verify prime-power torsion stabilization (X = 2*17^2 = 578, X = 2*31^2 = 1922)
+    // and multi-prime / 4|X torsion annihilation (X = 68 = 4*17, X = 646 = 2*17*19) over F_2 and F_3
+    auto nullity_mod_prime = [](int X_val, long long mod_p_val) -> int {
+        std::vector<int> r_list, c_list;
+        for (int n = 1; n < X_val; ++n)
+            if (((n % 2) == 1) or ((3 * n > X_val) and ((n % 4) == 0))) r_list.push_back(n);
+        for (int p = 2; p < X_val; ++p)
+            if (is_prime_int(p) and ((X_val % p) not_eq 0)) c_list.push_back(p);
+        int R = (int)r_list.size(), C = (int)c_list.size();
+        std::vector<std::vector<long long>> A(R, std::vector<long long>(C, 0));
+        for (int r = 0; r < R; ++r)
+            for (int c = 0; c < C; ++c) {
+                long long v = padic_val_int(c_list[c], X_val - r_list[r]) - padic_val_int(c_list[c], r_list[r]);
+                A[r][c] = ((v % mod_p_val) + mod_p_val) % mod_p_val;
+            }
+        int rk = 0;
+        for (int col = 0; (col < C) and (rk < R); ++col) {
+            int piv = -1;
+            for (int r = rk; r < R; ++r) if (A[r][col] not_eq 0) { piv = r; break; }
+            if (piv < 0) continue;
+            std::swap(A[rk], A[piv]);
+            long long inv = mod_pow(A[rk][col], mod_p_val - 2, mod_p_val);
+            for (int c = col; c < C; ++c) A[rk][c] = (A[rk][c] * inv) % mod_p_val;
+            for (int r = 0; r < R; ++r) if ((r not_eq rk) and (A[r][col] not_eq 0)) {
+                long long f = A[r][col];
+                for (int c = col; c < C; ++c)
+                    A[r][c] = ((A[r][c] - f * A[rk][c]) % mod_p_val + mod_p_val) % mod_p_val;
+            }
+            ++rk;
+        }
+        return C - rk;
+    };
+    require_true(nullity_mod_prime(578, 2) == nullity_mod_prime(578, 1000003) + 1, "2*17^2 F_2 torsion stabilization failed");
+    require_true(nullity_mod_prime(1922, 3) == nullity_mod_prime(1922, 1000003) + 1, "2*31^2 F_3 torsion stabilization failed");
+    require_true(nullity_mod_prime(68, 2) == nullity_mod_prime(68, 1000003), "4*17 torsion annihilation failed");
+    require_true(nullity_mod_prime(646, 2) == nullity_mod_prime(646, 1000003), "2*17*19 torsion annihilation failed");
+
     // Print Table 1 across all odd primes 7 <= P <= 97 (X = 2P)
     for (int P = 7; P <= 97; P += 2) {
         if (not is_prime_int(P)) continue;
