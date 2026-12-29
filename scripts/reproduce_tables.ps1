@@ -305,7 +305,7 @@ int main() {
         int sub_sz = neg1_in_2 ? ord2 : (2 * ord2);
         int quot_ord = (P - 1) / sub_sz;
         require_true(snf_tor0 == quot_ord, "SNF cokernel torsion vs |(Z/PZ)^x/<-1,2>| mismatch");
-        std::printf("  P=%2d (X=%3d) | g_mid=%2d | ker(0,1/4,1/3,1/2)=(%2d,%2d,%2d,%2d) | ord_P(2)=%2d | |<-1,2>|=%2d | |T_580,0|=%d\n",
+        std::printf("  P=%2d (X=%3d) | g_mid=%2d | ker(0,1/4,1/3,1/2)=(%2d,%2d,%2d,%2d) | ord_P(2)=%2d | |<-1,2>|=%2d | |T_refl,0|=%d\n",
             P, X, g_mid, dims[0], dims[1], dims[2], dims[3], ord2, sub_sz, quot_ord);
     }
 
@@ -405,16 +405,16 @@ int main() {
     std::printf("\n=== [Table 3 / Theorem 1.6] Three-Way Cusp Duality & Bettin-Chandee Super-Halfway Crossing ===\n");
     const double sigmas[10] = {0.420000, 0.440000, 0.460000, 0.480000, 0.500000,
                                0.511000, 20.0 / 39.0, 0.540000, 0.556000, 0.580000};
-    const double u_69d = 0.0845;
+    const double u_poly = 0.0845;
     const double theta_ks = 7.0 / 64.0;
     for (int si = 0; si < 10; ++si) {
         double sig = sigmas[si];
-        double t = sig - u_69d;
+        double t = sig - u_poly;
         double x1 = 0.3800, x2 = 0.3200;
-        double E1 = (1.0 + x1 + x2) / 2.0 - sig + theta_ks + ((sig - x1) + (sig - x2)) / 2.0 + u_69d + (1.0 - x1 - x2);
-        double E2 = x1 - u_69d / 2.0 + theta_ks + ((1.0 - x1 - t) + (sig - x1)) / 2.0 + (1.0 - x1 - x2) + u_69d;
-        double E3 = (1.0 - x1 - x2 + u_69d) + (0.5 - (u_69d + 1.0 - x1 - x2) / 2.0) + theta_ks + (u_69d + 1.0 - x1 - x2) / 2.0;
-        double Edual = 1.5 + u_69d + theta_ks - (x1 + x2);
+        double E1 = (1.0 + x1 + x2) / 2.0 - sig + theta_ks + ((sig - x1) + (sig - x2)) / 2.0 + u_poly + (1.0 - x1 - x2);
+        double E2 = x1 - u_poly / 2.0 + theta_ks + ((1.0 - x1 - t) + (sig - x1)) / 2.0 + (1.0 - x1 - x2) + u_poly;
+        double E3 = (1.0 - x1 - x2 + u_poly) + (0.5 - (u_poly + 1.0 - x1 - x2) / 2.0) + theta_ks + (u_poly + 1.0 - x1 - x2) / 2.0;
+        double Edual = 1.5 + u_poly + theta_ks - (x1 + x2);
         double dual_err = std::max({std::abs(E1 - Edual), std::abs(E2 - Edual), std::abs(E3 - Edual)});
         require_true(dual_err < 1e-15 and Edual < 1.0, "Three-way cusp duality check failed");
 
@@ -434,8 +434,8 @@ int main() {
 
     // Verify modular-inverse reciprocity well-spacing on V = 29 across all 2 <= l1 < l2 < 29
     // and Remark 1.8 theta = 0 Ramanujan-Petersson vs theta = 7/64 slab contraction
-    const double thresh_ks = 0.5 + u_69d + theta_ks;
-    const double thresh_rp = 0.5 + u_69d + 0.0;
+    const double thresh_ks = 0.5 + u_poly + theta_ks;
+    const double thresh_rp = 0.5 + u_poly + 0.0;
     require_true(std::abs((thresh_ks - thresh_rp) - (7.0 / 64.0)) < 1e-15,
         "Ramanujan theta=0 threshold shift 7/64 check failed");
     require_true((thresh_rp < 0.6354) and (0.40 < thresh_rp),

@@ -15,7 +15,7 @@ open scoped BigOperators
 Paper 12, Module 1 (`GoldbachZfcReduction/Paper12PascalKernelDescentAndTorsionQuotient.lean`):
 Standalone Lean 4 v4.15.0 + Mathlib4 v4.15.0 pure-ZFC formalization of:
 - Theorem 1.1 (`8` verified theorems, `paper12_thm1_1_*`): Reflected Pascal adjacent binomial
-  valuation matrix right-kernel equivalence (`pascal580_binomial_matrix_kernel_iff`), well-founded
+  valuation matrix right-kernel equivalence (`pascal_refl_binomial_matrix_kernel_iff`), well-founded
   3-adic progression + 4-multiple reflection strong descent, all-threshold `P_cut` (`α ∈ [0, 1/2]`)
   middle-third Goldbach kernel inclusion, odd-modulus 4-multiple row fold/doubling invariance and
   `p = 3` / `p >= 5` contraction steps, and the outer-third Goldbach witness `X = 38 = 7 + 31`.
@@ -30,7 +30,7 @@ Contains 15 machine-checked ZFC theorem declarations with zero custom axioms.
 namespace GoldbachZfcReduction
 
 /-- Half-scale column prime set `Q_{1/2}(X) = {p prime : p < X, X < p^2, and not (p ∣ X)}`. -/
-def colPrimes580 (X : ℕ) : Finset ℕ :=
+def colPrimesRefl (X : ℕ) : Finset ℕ :=
   (Finset.range X).filter (fun p => Nat.Prime p ∧ X < p * p ∧ ¬ p ∣ X)
 
 /-- Arbitrary-cutoff column prime set `Q_{P_cut}(X) = {r prime : r < X, P_cut < r, and not (r ∣ X)}`
@@ -38,33 +38,33 @@ parameterizing all thresholds `α ∈ [0, 1/2]`. -/
 def colPrimesCut (X P_cut : ℕ) : Finset ℕ :=
   (Finset.range X).filter (fun r => Nat.Prime r ∧ P_cut < r ∧ ¬ r ∣ X)
 
-/-- Predicate for the primality-free reflected Pascal row index set `I_580(X)`. -/
-def IsRow580 (X n : ℕ) : Prop :=
+/-- Predicate for the primality-free reflected Pascal row index set `I_refl(X)`. -/
+def IsRowRefl (X n : ℕ) : Prop :=
   (1 ≤ n ∧ n < X ∧ Odd n) ∨ (X < 3 * n ∧ n < X ∧ 4 ∣ n)
 
-/-- Finite set representation of the reflected Pascal row index set `I_580(X)`. -/
-def rows580 (X : ℕ) : Finset ℕ :=
+/-- Finite set representation of the reflected Pascal row index set `I_refl(X)`. -/
+def rowsRefl (X : ℕ) : Finset ℕ :=
   (Finset.range X).filter (fun n => (1 ≤ n ∧ Odd n) ∨ (X < 3 * n ∧ 4 ∣ n))
 
 /-- Linear valuation functional `F_f(m) = sum_{p in Q_{1/2}(X)} v_p(m) • f(p)`. -/
-def evalCol580 {A : Type*} [AddCommGroup A] (X : ℕ) (f : ℕ → A) (m : ℕ) : A :=
-  ∑ p ∈ colPrimes580 X, padicValNat p m • f p
+def evalColRefl {A : Type*} [AddCommGroup A] (X : ℕ) (f : ℕ → A) (m : ℕ) : A :=
+  ∑ p ∈ colPrimesRefl X, padicValNat p m • f p
 
 /-- Generalized linear valuation functional `F^(P_cut)_f(m)` on `colPrimesCut X P_cut`. -/
 def evalColCut {A : Type*} [AddCommGroup A] (X P_cut : ℕ) (f : ℕ → A) (m : ℕ) : A :=
   ∑ r ∈ colPrimesCut X P_cut, padicValNat r m • f r
 
 /-- Adjacent Pascal row `p`-adic valuation jump `M_{n,p} = v_p(C(X-1, n)) - v_p(C(X-1, n-1))`. -/
-def pascalMatrixEntry580 (X n p : ℕ) : ℤ :=
+def pascalMatrixEntryRefl (X n p : ℕ) : ℤ :=
   (padicValNat p ((X - 1).choose n) : ℤ) - (padicValNat p ((X - 1).choose (n - 1)) : ℤ)
 
 /-- Action `(M f)_n` of the half-scale Pascal valuation matrix on `f`. -/
-def pascalRowAction580 {A : Type*} [AddCommGroup A] (X : ℕ) (f : ℕ → A) (n : ℕ) : A :=
-  ∑ p ∈ colPrimes580 X, pascalMatrixEntry580 X n p • f p
+def pascalRowActionRefl {A : Type*} [AddCommGroup A] (X : ℕ) (f : ℕ → A) (n : ℕ) : A :=
+  ∑ p ∈ colPrimesRefl X, pascalMatrixEntryRefl X n p • f p
 
 /-- Action `(M^(P_cut) f)_n` of the arbitrary-cutoff Pascal valuation matrix on `f`. -/
 def pascalRowActionCut {A : Type*} [AddCommGroup A] (X P_cut : ℕ) (f : ℕ → A) (n : ℕ) : A :=
-  ∑ r ∈ colPrimesCut X P_cut, pascalMatrixEntry580 X n r • f r
+  ∑ r ∈ colPrimesCut X P_cut, pascalMatrixEntryRefl X n r • f r
 
 /-- Symmetric middle-third Goldbach vector `v • (e_p + e_q)`. -/
 def goldbachSymVec {A : Type*} [Zero A] (p q : ℕ) (v : A) : ℕ → A :=
@@ -78,13 +78,13 @@ def symModFold (M x : ℕ) : ℕ :=
 -- Private Helper Lemmas for Theorem 1.1
 -- ============================================================================
 
-private lemma mem_colPrimes580 {X p : ℕ} :
-    p ∈ colPrimes580 X ↔ p < X ∧ Nat.Prime p ∧ X < p * p ∧ ¬ p ∣ X := by
-  simp [colPrimes580, and_assoc]
+private lemma mem_colPrimesRefl {X p : ℕ} :
+    p ∈ colPrimesRefl X ↔ p < X ∧ Nat.Prime p ∧ X < p * p ∧ ¬ p ∣ X := by
+  simp [colPrimesRefl, and_assoc]
 
-private lemma mem_rows580 {X n : ℕ} :
-    n ∈ rows580 X ↔ IsRow580 X n := by
-  simp only [rows580, Finset.mem_filter, Finset.mem_range, IsRow580]
+private lemma mem_rowsRefl {X n : ℕ} :
+    n ∈ rowsRefl X ↔ IsRowRefl X n := by
+  simp only [rowsRefl, Finset.mem_filter, Finset.mem_range, IsRowRefl]
   constructor
   · rintro ⟨hnX, ⟨hn1, hodd⟩ | ⟨h3, h4⟩⟩
     · exact Or.inl ⟨hn1, hnX, hodd⟩
@@ -93,41 +93,41 @@ private lemma mem_rows580 {X n : ℕ} :
     · exact ⟨hnX, Or.inl ⟨hn1, hodd⟩⟩
     · exact ⟨hnX, Or.inr ⟨h3, h4⟩⟩
 
-private lemma gt_three_of_mem_colPrimes580 {X p : ℕ} (hX12 : 12 ≤ X) (hp : p ∈ colPrimes580 X) :
+private lemma gt_three_of_mem_colPrimesRefl {X p : ℕ} (hX12 : 12 ≤ X) (hp : p ∈ colPrimesRefl X) :
     3 < p := by
-  have hsq : X < p * p := (mem_colPrimes580.mp hp).2.2.1
+  have hsq : X < p * p := (mem_colPrimesRefl.mp hp).2.2.1
   by_contra hle
   have hp3 : p ≤ 3 := Nat.le_of_not_lt hle
   have h9 : p * p ≤ 9 := by nlinarith
   omega
 
-private lemma odd_of_mem_colPrimes580 {X p : ℕ} (hX12 : 12 ≤ X) (hp : p ∈ colPrimes580 X) :
+private lemma odd_of_mem_colPrimesRefl {X p : ℕ} (hX12 : 12 ≤ X) (hp : p ∈ colPrimesRefl X) :
     Odd p := by
-  have hp_prime : Nat.Prime p := (mem_colPrimes580.mp hp).2.1
-  have hp3 : 3 < p := gt_three_of_mem_colPrimes580 hX12 hp
+  have hp_prime : Nat.Prime p := (mem_colPrimesRefl.mp hp).2.1
+  have hp3 : 3 < p := gt_three_of_mem_colPrimesRefl hX12 hp
   rcases hp_prime.eq_two_or_odd' with rfl | hodd
   · omega
   · exact hodd
 
-private lemma evalCol580_mul {A : Type*} [AddCommGroup A] {X : ℕ} (f : ℕ → A)
+private lemma evalColRefl_mul {A : Type*} [AddCommGroup A] {X : ℕ} (f : ℕ → A)
     {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    evalCol580 X f (a * b) = evalCol580 X f a + evalCol580 X f b := by
-  unfold evalCol580
+    evalColRefl X f (a * b) = evalColRefl X f a + evalColRefl X f b := by
+  unfold evalColRefl
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl ?_
   intro p hp
-  haveI : Fact (Nat.Prime p) := ⟨(mem_colPrimes580.mp hp).2.1⟩
+  haveI : Fact (Nat.Prime p) := ⟨(mem_colPrimesRefl.mp hp).2.1⟩
   rw [padicValNat.mul ha hb, add_nsmul]
 
-private lemma evalCol580_prime_mem {A : Type*} [AddCommGroup A] {X : ℕ} (f : ℕ → A)
-    {p : ℕ} (hp : p ∈ colPrimes580 X) :
-    evalCol580 X f p = f p := by
-  unfold evalCol580
-  have hp_prime : Nat.Prime p := (mem_colPrimes580.mp hp).2.1
+private lemma evalColRefl_prime_mem {A : Type*} [AddCommGroup A] {X : ℕ} (f : ℕ → A)
+    {p : ℕ} (hp : p ∈ colPrimesRefl X) :
+    evalColRefl X f p = f p := by
+  unfold evalColRefl
+  have hp_prime : Nat.Prime p := (mem_colPrimesRefl.mp hp).2.1
   rw [Finset.sum_eq_single p]
   · rw [padicValNat.self hp_prime.one_lt, one_nsmul]
   · intro q hq hqp
-    have hq_prime : Nat.Prime q := (mem_colPrimes580.mp hq).2.1
+    have hq_prime : Nat.Prime q := (mem_colPrimesRefl.mp hq).2.1
     have hnotdvd : ¬ q ∣ p := by
       intro hdvd
       rcases (Nat.dvd_prime hp_prime).mp hdvd with hq1 | hqe
@@ -137,34 +137,34 @@ private lemma evalCol580_prime_mem {A : Type*} [AddCommGroup A] {X : ℕ} (f : �
   · intro hnot
     exact False.elim (hnot hp)
 
-private lemma evalCol580_eq_zero_of_sq_le {A : Type*} [AddCommGroup A] {X : ℕ} (f : ℕ → A)
+private lemma evalColRefl_eq_zero_of_sq_le {A : Type*} [AddCommGroup A] {X : ℕ} (f : ℕ → A)
     {c : ℕ} (hc1 : 1 ≤ c) (hcsq : c * c ≤ X) :
-    evalCol580 X f c = 0 := by
-  unfold evalCol580
+    evalColRefl X f c = 0 := by
+  unfold evalColRefl
   refine Finset.sum_eq_zero ?_
   intro p hp
-  have hpsq : X < p * p := (mem_colPrimes580.mp hp).2.2.1
+  have hpsq : X < p * p := (mem_colPrimesRefl.mp hp).2.2.1
   have hcp : c < p := by nlinarith
   have hnotdvd : ¬ p ∣ c := Nat.not_dvd_of_pos_of_lt (by omega) hcp
   rw [padicValNat.eq_zero_of_not_dvd hnotdvd, zero_nsmul]
 
-private lemma evalCol580_mul_prime {A : Type*} [AddCommGroup A] {X : ℕ} (f : ℕ → A)
-    {p c : ℕ} (hp : p ∈ colPrimes580 X) (hc1 : 1 ≤ c) (hcpX : c * p < X) :
-    evalCol580 X f (c * p) = f p := by
-  have hp_prime : Nat.Prime p := (mem_colPrimes580.mp hp).2.1
-  have hpsq : X < p * p := (mem_colPrimes580.mp hp).2.2.1
+private lemma evalColRefl_mul_prime {A : Type*} [AddCommGroup A] {X : ℕ} (f : ℕ → A)
+    {p c : ℕ} (hp : p ∈ colPrimesRefl X) (hc1 : 1 ≤ c) (hcpX : c * p < X) :
+    evalColRefl X f (c * p) = f p := by
+  have hp_prime : Nat.Prime p := (mem_colPrimesRefl.mp hp).2.1
+  have hpsq : X < p * p := (mem_colPrimesRefl.mp hp).2.2.1
   have hcp : c < p := by nlinarith
   have hcsq : c * c ≤ X := by nlinarith
-  rw [evalCol580_mul f (by omega) hp_prime.ne_zero,
-      evalCol580_eq_zero_of_sq_le f hc1 hcsq,
-      evalCol580_prime_mem f hp, zero_add]
+  rw [evalColRefl_mul f (by omega) hp_prime.ne_zero,
+      evalColRefl_eq_zero_of_sq_le f hc1 hcsq,
+      evalColRefl_prime_mem f hp, zero_add]
 
-private lemma evalCol580_eq_zero_of_lt_min {A : Type*} [AddCommGroup A] {X p m : ℕ}
+private lemma evalColRefl_eq_zero_of_lt_min {A : Type*} [AddCommGroup A] {X p m : ℕ}
     (f : ℕ → A)
-    (hmin : ∀ q ∈ colPrimes580 X, q < p → f q = 0)
+    (hmin : ∀ q ∈ colPrimesRefl X, q < p → f q = 0)
     (hm1 : 1 ≤ m) (hmp : m < p) :
-    evalCol580 X f m = 0 := by
-  unfold evalCol580
+    evalColRefl X f m = 0 := by
+  unfold evalColRefl
   refine Finset.sum_eq_zero ?_
   intro q hq
   by_cases hqp : q < p
@@ -173,36 +173,36 @@ private lemma evalCol580_eq_zero_of_lt_min {A : Type*} [AddCommGroup A] {X p m :
     have hnotdvd : ¬ q ∣ m := Nat.not_dvd_of_pos_of_lt (by omega) hpm
     rw [padicValNat.eq_zero_of_not_dvd hnotdvd, zero_nsmul]
 
-private lemma evalCol580_two_eq_zero {A : Type*} [AddCommGroup A] {X : ℕ}
+private lemma evalColRefl_two_eq_zero {A : Type*} [AddCommGroup A] {X : ℕ}
     (hXeven : Even X) (f : ℕ → A) :
-    evalCol580 X f 2 = 0 := by
-  unfold evalCol580
+    evalColRefl X f 2 = 0 := by
+  unfold evalColRefl
   refine Finset.sum_eq_zero ?_
   intro p hp
-  have hp_ndvd : ¬ p ∣ X := (mem_colPrimes580.mp hp).2.2.2
+  have hp_ndvd : ¬ p ∣ X := (mem_colPrimesRefl.mp hp).2.2.2
   have h2dvdX : 2 ∣ X := even_iff_two_dvd.mp hXeven
   have hnotdvd : ¬ p ∣ 2 := fun hdvd2 => hp_ndvd (dvd_trans hdvd2 h2dvdX)
   rw [padicValNat.eq_zero_of_not_dvd hnotdvd, zero_nsmul]
 
-private lemma evalCol580_even_lt_two_mul_eq_zero {A : Type*} [AddCommGroup A] {X p m : ℕ}
+private lemma evalColRefl_even_lt_two_mul_eq_zero {A : Type*} [AddCommGroup A] {X p m : ℕ}
     (hXeven : Even X) (f : ℕ → A)
-    (hmin : ∀ q ∈ colPrimes580 X, q < p → f q = 0)
+    (hmin : ∀ q ∈ colPrimesRefl X, q < p → f q = 0)
     (hm1 : 1 ≤ m) (hm2p : m < 2 * p) (hmeven : Even m) :
-    evalCol580 X f m = 0 := by
+    evalColRefl X f m = 0 := by
   rcases even_iff_two_dvd.mp hmeven with ⟨k, rfl⟩
   have hk1 : 1 ≤ k := by omega
   have hkp : k < p := by omega
-  rw [evalCol580_mul f (by omega) (by omega),
-      evalCol580_two_eq_zero hXeven f,
-      evalCol580_eq_zero_of_lt_min f hmin hk1 hkp, add_zero]
+  rw [evalColRefl_mul f (by omega) (by omega),
+      evalColRefl_two_eq_zero hXeven f,
+      evalColRefl_eq_zero_of_lt_min f hmin hk1 hkp, add_zero]
 
-private lemma mem_colPrimes580_of_lt_two_mul_of_eval_ne_zero {A : Type*} [AddCommGroup A] {X p m : ℕ}
+private lemma mem_colPrimesRefl_of_lt_two_mul_of_eval_ne_zero {A : Type*} [AddCommGroup A] {X p m : ℕ}
     (f : ℕ → A)
-    (hmin : ∀ q ∈ colPrimes580 X, q < p → f q = 0)
+    (hmin : ∀ q ∈ colPrimesRefl X, q < p → f q = 0)
     (_hm1 : 1 ≤ m) (hm2p : m < 2 * p)
-    (hne : evalCol580 X f m ≠ 0) :
-    m ∈ colPrimes580 X ∧ f m ≠ 0 := by
-  unfold evalCol580 at hne
+    (hne : evalColRefl X f m ≠ 0) :
+    m ∈ colPrimesRefl X ∧ f m ≠ 0 := by
+  unfold evalColRefl at hne
   obtain ⟨q, hq_mem, hq_term⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
   have hv_ne : padicValNat q m ≠ 0 := by
     intro hv0; rw [hv0, zero_nsmul] at hq_term; exact hq_term rfl
@@ -277,19 +277,19 @@ private lemma exists_min_pow3_window {D : ℕ} (hD6 : 6 ≤ D) :
       omega
   exact ⟨j, hj_low, hj_le, hj_min⟩
 
-private lemma pow3_step_580 {A : Type*} [AddCommGroup A]
+private lemma pow3_step_refl {A : Type*} [AddCommGroup A]
     {X p D u d : ℕ} (f : ℕ → A)
-    (hSymm : ∀ n, IsRow580 X n → evalCol580 X f n = evalCol580 X f (X - n))
-    (hp : p ∈ colPrimes580 X) (hp3 : 3 < p) (hp_odd : Odd p)
+    (hSymm : ∀ n, IsRowRefl X n → evalColRefl X f n = evalColRefl X f (X - n))
+    (hp : p ∈ colPrimesRefl X) (hp3 : 3 < p) (hp_odd : Odd p)
     (hfp_ne : f p ≠ 0)
-    (hmin : ∀ q ∈ colPrimes580 X, q < p → f q = 0)
+    (hmin : ∀ q ∈ colPrimesRefl X, q < p → f q = 0)
     (hDiv : D * p + 2 * (u * d) = X)
     (hDmod4 : D % 4 = 2)
     (hu_pos : 1 ≤ u) (hu_odd : Odd u) (h6u : 6 * u < D)
     (hd_pos : 1 ≤ d) (h2ud_lt : 2 * (u * d) < p) :
     3 ∣ d := by
-  have hp_prime : Nat.Prime p := (mem_colPrimes580.mp hp).2.1
-  have hpsq : X < p * p := (mem_colPrimes580.mp hp).2.2.1
+  have hp_prime : Nat.Prime p := (mem_colPrimesRefl.mp hp).2.1
+  have hpsq : X < p * p := (mem_colPrimesRefl.mp hp).2.2.1
   have hd_le_ud : d ≤ u * d := Nat.le_mul_of_pos_left d hu_pos
   have h2d_lt : 2 * d < p := by omega
   have hDp_lt_X : D * p < X := by
@@ -302,7 +302,7 @@ private lemma pow3_step_580 {A : Type*} [AddCommGroup A]
   have hn1_lt : (D - u) * p < X := by
     have hle : (D - u) * p ≤ D * p := Nat.mul_le_mul_right p (by omega)
     omega
-  have hn1_row : IsRow580 X ((D - u) * p) :=
+  have hn1_row : IsRowRefl X ((D - u) * p) :=
     Or.inl ⟨hn1_pos, hn1_lt, Odd.mul hDu_odd hp_odd⟩
   have hsub1 : X - (D - u) * p = u * (p + 2 * d) := by
     have hDu : (D - u) * p + u * p = D * p := by
@@ -311,13 +311,13 @@ private lemma pow3_step_580 {A : Type*} [AddCommGroup A]
     omega
   have husq : u * u ≤ X := by nlinarith
   have heq1 := hSymm ((D - u) * p) hn1_row
-  rw [evalCol580_mul_prime f hp (by omega) hn1_lt, hsub1,
-      evalCol580_mul f (by omega) (by omega),
-      evalCol580_eq_zero_of_sq_le f hu_pos husq, zero_add] at heq1
-  have hq2_ne : evalCol580 X f (p + 2 * d) ≠ 0 := by rw [← heq1]; exact hfp_ne
-  have hq2_mem : p + 2 * d ∈ colPrimes580 X :=
-    (mem_colPrimes580_of_lt_two_mul_of_eval_ne_zero f hmin (by omega) (by omega) hq2_ne).1
-  have hq2_prime : Nat.Prime (p + 2 * d) := (mem_colPrimes580.mp hq2_mem).2.1
+  rw [evalColRefl_mul_prime f hp (by omega) hn1_lt, hsub1,
+      evalColRefl_mul f (by omega) (by omega),
+      evalColRefl_eq_zero_of_sq_le f hu_pos husq, zero_add] at heq1
+  have hq2_ne : evalColRefl X f (p + 2 * d) ≠ 0 := by rw [← heq1]; exact hfp_ne
+  have hq2_mem : p + 2 * d ∈ colPrimesRefl X :=
+    (mem_colPrimesRefl_of_lt_two_mul_of_eval_ne_zero f hmin (by omega) (by omega) hq2_ne).1
+  have hq2_prime : Nat.Prime (p + 2 * d) := (mem_colPrimesRefl.mp hq2_mem).2.1
   have h2u_mod4 : (2 * u) % 4 = 2 := by rcases hu_odd with ⟨m, hm⟩; omega
   have hD2u_div4 : 4 ∣ (D - 2 * u) := by omega
   have hn2_lt : (D - 2 * u) * p < X := by
@@ -330,7 +330,7 @@ private lemma pow3_step_580 {A : Type*} [AddCommGroup A]
         _ ≤ (3 * (D - 2 * u)) * p := Nat.mul_le_mul_right p hstep
         _ = 3 * ((D - 2 * u) * p) := by ring
     omega
-  have hn2_row : IsRow580 X ((D - 2 * u) * p) :=
+  have hn2_row : IsRowRefl X ((D - 2 * u) * p) :=
     Or.inr ⟨hn2_3, hn2_lt, dvd_mul_of_dvd_left hD2u_div4 p⟩
   have hsub2 : X - (D - 2 * u) * p = (2 * u) * (p + d) := by
     have hD2u : (D - 2 * u) * p + 2 * u * p = D * p := by
@@ -339,28 +339,28 @@ private lemma pow3_step_580 {A : Type*} [AddCommGroup A]
     omega
   have h2usq : (2 * u) * (2 * u) ≤ X := by nlinarith
   have heq2 := hSymm ((D - 2 * u) * p) hn2_row
-  rw [evalCol580_mul_prime f hp (by omega) hn2_lt, hsub2,
-      evalCol580_mul f (by omega) (by omega),
-      evalCol580_eq_zero_of_sq_le f (by omega) h2usq, zero_add] at heq2
-  have hq1_ne : evalCol580 X f (p + d) ≠ 0 := by rw [← heq2]; exact hfp_ne
-  have hq1_mem : p + d ∈ colPrimes580 X :=
-    (mem_colPrimes580_of_lt_two_mul_of_eval_ne_zero f hmin (by omega) (by omega) hq1_ne).1
-  have hq1_prime : Nat.Prime (p + d) := (mem_colPrimes580.mp hq1_mem).2.1
+  rw [evalColRefl_mul_prime f hp (by omega) hn2_lt, hsub2,
+      evalColRefl_mul f (by omega) (by omega),
+      evalColRefl_eq_zero_of_sq_le f (by omega) h2usq, zero_add] at heq2
+  have hq1_ne : evalColRefl X f (p + d) ≠ 0 := by rw [← heq2]; exact hfp_ne
+  have hq1_mem : p + d ∈ colPrimesRefl X :=
+    (mem_colPrimesRefl_of_lt_two_mul_of_eval_ne_zero f hmin (by omega) (by omega) hq1_ne).1
+  have hq1_prime : Nat.Prime (p + d) := (mem_colPrimesRefl.mp hq1_mem).2.1
   exact three_dvd_of_three_primes_ap hp3 hp_prime hq1_prime hq2_prime
 
-private lemma final_contradiction_580 {A : Type*} [AddCommGroup A]
+private lemma final_contradiction_refl {A : Type*} [AddCommGroup A]
     {X p D a s : ℕ} (hXeven : Even X) (f : ℕ → A)
-    (hSymm : ∀ n, IsRow580 X n → evalCol580 X f n = evalCol580 X f (X - n))
-    (hp : p ∈ colPrimes580 X) (_hp3X : 3 * p ≤ X) (hp_odd : Odd p)
+    (hSymm : ∀ n, IsRowRefl X n → evalColRefl X f n = evalColRefl X f (X - n))
+    (hp : p ∈ colPrimesRefl X) (_hp3X : 3 * p ≤ X) (hp_odd : Odd p)
     (hfp_ne : f p ≠ 0)
-    (hmin : ∀ q ∈ colPrimes580 X, q < p → f q = 0)
+    (hmin : ∀ q ∈ colPrimesRefl X, q < p → f q = 0)
     (hDiv : D * p + 2 * (a * s) = X)
     (hD6 : 6 ≤ D) (hDmod4 : D % 4 = 2)
     (ha_pos : 1 ≤ a) (ha_odd : Odd a)
     (ha_low : 2 * a < D) (ha_le : D ≤ 6 * a)
     (hs_pos : 1 ≤ s) (h2as_lt : 2 * (a * s) < p) :
     False := by
-  have hpsq : X < p * p := (mem_colPrimes580.mp hp).2.2.1
+  have hpsq : X < p * p := (mem_colPrimesRefl.mp hp).2.2.1
   have hs_le_as : s ≤ a * s := Nat.le_mul_of_pos_left s ha_pos
   have h2s_lt : 2 * s < p := by omega
   have hDp_lt_X : D * p < X := by
@@ -381,7 +381,7 @@ private lemma final_contradiction_580 {A : Type*} [AddCommGroup A]
           _ ≤ (3 * (D - 2 * a)) * p := Nat.mul_le_mul_right p hstep
           _ = 3 * ((D - 2 * a) * p) := by ring
       omega
-    have hm1_row : IsRow580 X ((D - 2 * a) * p) :=
+    have hm1_row : IsRowRefl X ((D - 2 * a) * p) :=
       Or.inr ⟨hm1_3, hm1_lt, dvd_mul_of_dvd_left hD2a_div4 p⟩
     have hsub_a : X - (D - 2 * a) * p = (2 * a) * (p + s) := by
       have hD2a : (D - 2 * a) * p + 2 * a * p = D * p := by
@@ -390,12 +390,12 @@ private lemma final_contradiction_580 {A : Type*} [AddCommGroup A]
       omega
     have h2asq : (2 * a) * (2 * a) ≤ X := by nlinarith
     have heq_a := hSymm ((D - 2 * a) * p) hm1_row
-    rw [evalCol580_mul_prime f hp (by omega) hm1_lt, hsub_a,
-        evalCol580_mul f (by omega) (by omega),
-        evalCol580_eq_zero_of_sq_le f (by omega) h2asq, zero_add] at heq_a
-    have hq_eval_ne : evalCol580 X f (p + s) ≠ 0 := by rw [← heq_a]; exact hfp_ne
+    rw [evalColRefl_mul_prime f hp (by omega) hm1_lt, hsub_a,
+        evalColRefl_mul f (by omega) (by omega),
+        evalColRefl_eq_zero_of_sq_le f (by omega) h2asq, zero_add] at heq_a
+    have hq_eval_ne : evalColRefl X f (p + s) ≠ 0 := by rw [← heq_a]; exact hfp_ne
     obtain ⟨hq_mem, hfq_ne⟩ :=
-      mem_colPrimes580_of_lt_two_mul_of_eval_ne_zero f hmin (by omega) (by omega) hq_eval_ne
+      mem_colPrimesRefl_of_lt_two_mul_of_eval_ne_zero f hmin (by omega) (by omega) hq_eval_ne
     have hrem_lt_2p : (D - 2 - 2 * a) * s < 2 * p := by
       have hcoef : D - 2 - 2 * a < 4 * a := by omega
       have hmul : (D - 2 - 2 * a) * s < (4 * a) * s :=
@@ -418,7 +418,7 @@ private lemma final_contradiction_580 {A : Type*} [AddCommGroup A]
     have hXn_pos : 1 ≤ X - (D - 2) * (p + s) := by omega
     have hXn_lt2p : X - (D - 2) * (p + s) < 2 * p := by omega
     have hn_3 : X < 3 * ((D - 2) * (p + s)) := by omega
-    have hn_row : IsRow580 X ((D - 2) * (p + s)) :=
+    have hn_row : IsRowRefl X ((D - 2) * (p + s)) :=
       Or.inr ⟨hn_3, hn_lt, dvd_mul_of_dvd_left hD2_div4 (p + s)⟩
     have hXn_even : Even (X - (D - 2) * (p + s)) := by
       rw [hsub_f, Nat.even_iff]
@@ -427,8 +427,8 @@ private lemma final_contradiction_580 {A : Type*} [AddCommGroup A]
         Nat.even_iff.mp ((Nat.even_iff.mpr hevcoef).mul_right s)
       omega
     have heq_f := hSymm ((D - 2) * (p + s)) hn_row
-    rw [evalCol580_mul_prime f hq_mem (by omega) hn_lt,
-        evalCol580_even_lt_two_mul_eq_zero hXeven f hmin hXn_pos hXn_lt2p hXn_even] at heq_f
+    rw [evalColRefl_mul_prime f hq_mem (by omega) hn_lt,
+        evalColRefl_even_lt_two_mul_eq_zero hXeven f hmin hXn_pos hXn_lt2p hXn_even] at heq_f
     exact hfq_ne heq_f
   · have hD_le_3a : D ≤ 3 * a := by omega
     have hDa_odd : Odd (D - a) := by
@@ -437,7 +437,7 @@ private lemma final_contradiction_580 {A : Type*} [AddCommGroup A]
     have hm1_lt : (D - a) * p < X := by
       have hle : (D - a) * p ≤ D * p := Nat.mul_le_mul_right p (by omega)
       omega
-    have hm1_row : IsRow580 X ((D - a) * p) :=
+    have hm1_row : IsRowRefl X ((D - a) * p) :=
       Or.inl ⟨hm1_pos, hm1_lt, Odd.mul hDa_odd hp_odd⟩
     have hsub_b : X - (D - a) * p = a * (p + 2 * s) := by
       have hDa : (D - a) * p + a * p = D * p := by
@@ -446,12 +446,12 @@ private lemma final_contradiction_580 {A : Type*} [AddCommGroup A]
       omega
     have hasq : a * a ≤ X := by nlinarith
     have heq_b := hSymm ((D - a) * p) hm1_row
-    rw [evalCol580_mul_prime f hp (by omega) hm1_lt, hsub_b,
-        evalCol580_mul f (by omega) (by omega),
-        evalCol580_eq_zero_of_sq_le f ha_pos hasq, zero_add] at heq_b
-    have hq_eval_ne : evalCol580 X f (p + 2 * s) ≠ 0 := by rw [← heq_b]; exact hfp_ne
+    rw [evalColRefl_mul_prime f hp (by omega) hm1_lt, hsub_b,
+        evalColRefl_mul f (by omega) (by omega),
+        evalColRefl_eq_zero_of_sq_le f ha_pos hasq, zero_add] at heq_b
+    have hq_eval_ne : evalColRefl X f (p + 2 * s) ≠ 0 := by rw [← heq_b]; exact hfp_ne
     obtain ⟨hq_mem, hfq_ne⟩ :=
-      mem_colPrimes580_of_lt_two_mul_of_eval_ne_zero f hmin (by omega) (by omega) hq_eval_ne
+      mem_colPrimesRefl_of_lt_two_mul_of_eval_ne_zero f hmin (by omega) (by omega) hq_eval_ne
     have hrem_lt_2p : 2 * ((D - 2 - a) * s) < 2 * p := by
       have hcoef : D - 2 - a < 2 * a := by omega
       have hmul : (D - 2 - a) * s < (2 * a) * s :=
@@ -471,27 +471,27 @@ private lemma final_contradiction_580 {A : Type*} [AddCommGroup A]
     have hXn_pos : 1 ≤ X - (D - 2) * (p + 2 * s) := by omega
     have hXn_lt2p : X - (D - 2) * (p + 2 * s) < 2 * p := by omega
     have hn_3 : X < 3 * ((D - 2) * (p + 2 * s)) := by omega
-    have hn_row : IsRow580 X ((D - 2) * (p + 2 * s)) :=
+    have hn_row : IsRowRefl X ((D - 2) * (p + 2 * s)) :=
       Or.inr ⟨hn_3, hn_lt, dvd_mul_of_dvd_left hD2_div4 (p + 2 * s)⟩
     have hXn_even : Even (X - (D - 2) * (p + 2 * s)) := by
       rw [hsub_f, Nat.even_iff]; omega
     have heq_f := hSymm ((D - 2) * (p + 2 * s)) hn_row
-    rw [evalCol580_mul_prime f hq_mem (by omega) hn_lt,
-        evalCol580_even_lt_two_mul_eq_zero hXeven f hmin hXn_pos hXn_lt2p hXn_even] at heq_f
+    rw [evalColRefl_mul_prime f hq_mem (by omega) hn_lt,
+        evalColRefl_even_lt_two_mul_eq_zero hXeven f hmin hXn_pos hXn_lt2p hXn_even] at heq_f
     exact hfq_ne heq_f
 
-private lemma evalCol580_odd_of_small_zero {A : Type*} [AddCommGroup A]
+private lemma evalColRefl_odd_of_small_zero {A : Type*} [AddCommGroup A]
     {X : ℕ} (f : ℕ → A)
-    (hSmall : ∀ p ∈ colPrimes580 X, 3 * p ≤ X → f p = 0)
+    (hSmall : ∀ p ∈ colPrimesRefl X, 3 * p ≤ X → f p = 0)
     {m : ℕ} (_hm1 : 1 ≤ m) (hmX : m < X) (hmodd : Odd m) :
-    (m ∈ colPrimes580 X ∧ X < 3 * m ∧ evalCol580 X f m = f m) ∨
-      (evalCol580 X f m = 0 ∧ (m ∈ colPrimes580 X → X < 3 * m → f m = 0)) := by
-  by_cases hne : evalCol580 X f m = 0
+    (m ∈ colPrimesRefl X ∧ X < 3 * m ∧ evalColRefl X f m = f m) ∨
+      (evalColRefl X f m = 0 ∧ (m ∈ colPrimesRefl X → X < 3 * m → f m = 0)) := by
+  by_cases hne : evalColRefl X f m = 0
   · refine Or.inr ⟨hne, ?_⟩
     intro hmQ _
-    rw [← evalCol580_prime_mem f hmQ]
+    rw [← evalColRefl_prime_mem f hmQ]
     exact hne
-  · unfold evalCol580 at hne
+  · unfold evalColRefl at hne
     obtain ⟨p, hpQ, hp_term⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
     have hv_ne : padicValNat p m ≠ 0 := by
       intro hv0; rw [hv0, zero_nsmul] at hp_term; exact hp_term rfl
@@ -509,15 +509,15 @@ private lemma evalCol580_odd_of_small_zero {A : Type*} [AddCommGroup A]
     have hk0 : k = 0 := by nlinarith
     subst hk0
     simp only [mul_zero, zero_add, mul_one] at hmX ⊢
-    exact Or.inl ⟨hpQ, hp3, evalCol580_prime_mem f hpQ⟩
+    exact Or.inl ⟨hpQ, hp3, evalColRefl_prime_mem f hpQ⟩
 
-private lemma evalCol580_four_row_eq_zero {A : Type*} [AddCommGroup A]
+private lemma evalColRefl_four_row_eq_zero {A : Type*} [AddCommGroup A]
     {X : ℕ} (hX12 : 12 ≤ X) (hXeven : Even X) (f : ℕ → A)
-    (hSmall : ∀ p ∈ colPrimes580 X, 3 * p ≤ X → f p = 0)
+    (hSmall : ∀ p ∈ colPrimesRefl X, 3 * p ≤ X → f p = 0)
     {n : ℕ} (hn3 : X < 3 * n) (hnX : n < X) (hn4 : 4 ∣ n) :
-    evalCol580 X f n = 0 ∧ evalCol580 X f (X - n) = 0 := by
+    evalColRefl X f n = 0 ∧ evalColRefl X f (X - n) = 0 := by
   constructor
-  · unfold evalCol580
+  · unfold evalColRefl
     refine Finset.sum_eq_zero ?_
     intro p hpQ
     by_cases hp3 : 3 * p ≤ X
@@ -525,8 +525,8 @@ private lemma evalCol580_four_row_eq_zero {A : Type*} [AddCommGroup A]
     · have hnotdvd : ¬ p ∣ n := by
         intro hpn
         rcases hn4 with ⟨k, hk⟩
-        have hp_prime : Nat.Prime p := (mem_colPrimes580.mp hpQ).2.1
-        have hp_gt3 : 3 < p := gt_three_of_mem_colPrimes580 hX12 hpQ
+        have hp_prime : Nat.Prime p := (mem_colPrimesRefl.mp hpQ).2.1
+        have hp_gt3 : 3 < p := gt_three_of_mem_colPrimesRefl hX12 hpQ
         have hcop2 : Nat.Coprime p 2 :=
           hp_prime.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))
         have hcop4 : Nat.Coprime p 4 := hcop2.mul_right hcop2
@@ -539,13 +539,13 @@ private lemma evalCol580_four_row_eq_zero {A : Type*} [AddCommGroup A]
         have hple : p ≤ p * t := Nat.le_mul_of_pos_right p ht1
         omega
       rw [padicValNat.eq_zero_of_not_dvd hnotdvd, zero_nsmul]
-  · unfold evalCol580
+  · unfold evalColRefl
     refine Finset.sum_eq_zero ?_
     intro p hpQ
     by_cases hp3 : 3 * p ≤ X
     · rw [hSmall p hpQ hp3, nsmul_zero]
-    · have hp_prime : Nat.Prime p := (mem_colPrimes580.mp hpQ).2.1
-      have hp_gt3 : 3 < p := gt_three_of_mem_colPrimes580 hX12 hpQ
+    · have hp_prime : Nat.Prime p := (mem_colPrimesRefl.mp hpQ).2.1
+      have hp_gt3 : 3 < p := gt_three_of_mem_colPrimesRefl hX12 hpQ
       have hnotdvd : ¬ p ∣ (X - n) := by
         intro hpm
         have h2m : 2 ∣ (X - n) := by
@@ -634,10 +634,10 @@ and prime valuation jump `M_{n,r} = v_r(X - n) - v_r(n)` for every `1 <= n < X` 
 theorem paper12_thm1_1_adjacent_binomial_valuation_jump
     {X n r : ℕ} (hr : Nat.Prime r) (hn1 : 1 ≤ n) (hnX : n < X) :
     n * (X - 1).choose n = (X - n) * (X - 1).choose (n - 1) ∧
-    pascalMatrixEntry580 X n r = (padicValNat r (X - n) : ℤ) - (padicValNat r n : ℤ) := by
+    pascalMatrixEntryRefl X n r = (padicValNat r (X - n) : ℤ) - (padicValNat r n : ℤ) := by
   have hId := mul_choose_pred_eq_local hn1 hnX
   refine ⟨hId, ?_⟩
-  unfold pascalMatrixEntry580
+  unfold pascalMatrixEntryRefl
   haveI : Fact (Nat.Prime r) := ⟨hr⟩
   have hc1_pos : 0 < (X - 1).choose n := Nat.choose_pos (by omega)
   have hc2_pos : 0 < (X - 1).choose (n - 1) := Nat.choose_pos (by omega)
@@ -653,8 +653,8 @@ theorem paper12_thm1_1_row_action_zero_iff_reflection_symmetry
     (hn1 : 1 ≤ n) (hnX : n < X) :
     (pascalRowActionCut X P_cut f n = 0 ↔
       evalColCut X P_cut f n = evalColCut X P_cut f (X - n)) ∧
-    (pascalRowAction580 X f n = 0 ↔
-      evalCol580 X f n = evalCol580 X f (X - n)) := by
+    (pascalRowActionRefl X f n = 0 ↔
+      evalColRefl X f n = evalColRefl X f (X - n)) := by
   have hcut : pascalRowActionCut X P_cut f n = evalColCut X P_cut f (X - n) - evalColCut X P_cut f n := by
     unfold pascalRowActionCut evalColCut
     rw [← Finset.sum_sub_distrib]
@@ -662,33 +662,33 @@ theorem paper12_thm1_1_row_action_zero_iff_reflection_symmetry
     have hr_prime : Nat.Prime r := (Finset.mem_filter.mp hr).2.1
     rw [(paper12_thm1_1_adjacent_binomial_valuation_jump hr_prime hn1 hnX).2,
         sub_zsmul, natCast_zsmul, natCast_zsmul, ← sub_eq_add_neg]
-  have h580 : pascalRowAction580 X f n = evalCol580 X f (X - n) - evalCol580 X f n := by
-    unfold pascalRowAction580 evalCol580
+  have hrefl : pascalRowActionRefl X f n = evalColRefl X f (X - n) - evalColRefl X f n := by
+    unfold pascalRowActionRefl evalColRefl
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl (fun p hp => ?_)
-    have hp_prime : Nat.Prime p := (mem_colPrimes580.mp hp).2.1
+    have hp_prime : Nat.Prime p := (mem_colPrimesRefl.mp hp).2.1
     rw [(paper12_thm1_1_adjacent_binomial_valuation_jump hp_prime hn1 hnX).2,
         sub_zsmul, natCast_zsmul, natCast_zsmul, ← sub_eq_add_neg]
-  exact ⟨by rw [hcut, sub_eq_zero, eq_comm], by rw [h580, sub_eq_zero, eq_comm]⟩
+  exact ⟨by rw [hcut, sub_eq_zero, eq_comm], by rw [hrefl, sub_eq_zero, eq_comm]⟩
 
 /-- Theorem 1.1(3): Unconditional strong descent eliminating all outer-third columns `3 * p <= X`
-in `colPrimes580 X` over every additive commutative group `A` via 3-adic progressions and
+in `colPrimesRefl X` over every additive commutative group `A` via 3-adic progressions and
 4-multiple row reflection. -/
-theorem paper12_thm1_1_small_col_zero_of_pascal580
+theorem paper12_thm1_1_small_col_zero_of_pascal_refl
     {A : Type*} [AddCommGroup A]
     {X : ℕ} (hX12 : 12 ≤ X) (hXeven : Even X) (f : ℕ → A)
-    (hSymm : ∀ n, IsRow580 X n → evalCol580 X f n = evalCol580 X f (X - n)) :
-    ∀ p ∈ colPrimes580 X, 3 * p ≤ X → f p = 0 := by
+    (hSymm : ∀ n, IsRowRefl X n → evalColRefl X f n = evalColRefl X f (X - n)) :
+    ∀ p ∈ colPrimesRefl X, 3 * p ≤ X → f p = 0 := by
   intro p
   induction p using Nat.strong_induction_on with
   | h p ih =>
       intro hp hp3X
-      have hmin : ∀ q ∈ colPrimes580 X, q < p → f q = 0 :=
+      have hmin : ∀ q ∈ colPrimesRefl X, q < p → f q = 0 :=
         fun q hq hqp => ih q hqp hq (by omega)
       by_contra hfp_ne
-      obtain ⟨_hpX, _hp_prime, _hpsq, hp_ndvd⟩ := mem_colPrimes580.mp hp
-      have hp3 : 3 < p := gt_three_of_mem_colPrimes580 hX12 hp
-      have hp_odd : Odd p := odd_of_mem_colPrimes580 hX12 hp
+      obtain ⟨_hpX, _hp_prime, _hpsq, hp_ndvd⟩ := mem_colPrimesRefl.mp hp
+      have hp3 : 3 < p := gt_three_of_mem_colPrimesRefl hX12 hp
+      have hp_odd : Odd p := odd_of_mem_colPrimesRefl hX12 hp
       obtain ⟨D, R, hDiv, hR_lt⟩ : ∃ D R : ℕ, D * p + R = X ∧ R < p := by
         refine ⟨X / p, X % p, ?_, Nat.mod_lt X (by omega)⟩
         have h := Nat.div_add_mod X p; linarith
@@ -703,11 +703,11 @@ theorem paper12_thm1_1_small_col_zero_of_pascal580
       by_cases hDodd : D % 2 = 1
       · have hn_odd : Odd (D * p) := Odd.mul (Nat.odd_iff.mpr hDodd) hp_odd
         have hn_lt : D * p < X := by omega
-        have hn_row : IsRow580 X (D * p) := Or.inl ⟨Nat.mul_pos (by omega) (by omega), hn_lt, hn_odd⟩
+        have hn_row : IsRowRefl X (D * p) := Or.inl ⟨Nat.mul_pos (by omega) (by omega), hn_lt, hn_odd⟩
         have heq := hSymm (D * p) hn_row
         have hsub : X - D * p = R := by omega
-        rw [evalCol580_mul_prime f hp (by omega) hn_lt, hsub,
-            evalCol580_eq_zero_of_lt_min f hmin (by omega) hR_lt] at heq
+        rw [evalColRefl_mul_prime f hp (by omega) hn_lt, hsub,
+            evalColRefl_eq_zero_of_lt_min f hmin (by omega) hR_lt] at heq
         exact hfp_ne heq
       have hDeven_mod : D % 2 = 0 := by omega
       by_cases hD4 : 4 ∣ D
@@ -717,11 +717,11 @@ theorem paper12_thm1_1_small_col_zero_of_pascal580
             calc (D + 1) * p ≤ (3 * D) * p := Nat.mul_le_mul_right p (by omega)
               _ = 3 * (D * p) := by ring
           omega
-        have hn_row : IsRow580 X (D * p) := Or.inr ⟨hn_3, hn_lt, dvd_mul_of_dvd_left hD4 p⟩
+        have hn_row : IsRowRefl X (D * p) := Or.inr ⟨hn_3, hn_lt, dvd_mul_of_dvd_left hD4 p⟩
         have heq := hSymm (D * p) hn_row
         have hsub : X - D * p = R := by omega
-        rw [evalCol580_mul_prime f hp (by omega) hn_lt, hsub,
-            evalCol580_eq_zero_of_lt_min f hmin (by omega) hR_lt] at heq
+        rw [evalColRefl_mul_prime f hp (by omega) hn_lt, hsub,
+            evalColRefl_eq_zero_of_lt_min f hmin (by omega) hR_lt] at heq
         exact hfp_ne heq
       have hDmod4 : D % 4 = 2 := by omega
       have hD6 : 6 ≤ D := by omega
@@ -751,7 +751,7 @@ theorem paper12_thm1_1_small_col_zero_of_pascal580
               · omega
             have hDiv_u : D * p + 2 * (3 ^ k * d) = X := by rw [← hd_eq]; omega
             have h2ud_lt : 2 * (3 ^ k * d) < p := by rw [← hd_eq]; exact h2r_lt
-            rcases pow3_step_580 f hSymm hp hp3 hp_odd hfp_ne hmin
+            rcases pow3_step_refl f hSymm hp hp3 hp_odd hfp_ne hmin
                 hDiv_u hDmod4 hu_pos hu_odd (hj_min k hk_lt) hd_pos h2ud_lt with ⟨t, rfl⟩
             refine ⟨t, ?_⟩
             rw [hd_eq, pow_succ]; ring
@@ -764,33 +764,33 @@ theorem paper12_thm1_1_small_col_zero_of_pascal580
         · omega
       have hDiv_a : D * p + 2 * (3 ^ j * s) = X := by rw [← hs_eq]; omega
       have h2as_lt : 2 * (3 ^ j * s) < p := by rw [← hs_eq]; exact h2r_lt
-      exact final_contradiction_580 hXeven f hSymm hp hp3X hp_odd hfp_ne hmin
+      exact final_contradiction_refl hXeven f hSymm hp hp3X hp_odd hfp_ne hmin
         hDiv_a hD6 hDmod4 ha_pos ha_odd hj_low hj_le hs_pos h2as_lt
 
 /-- Theorem 1.1(4): Bidirectional Reflected Pascal Binomial Matrix Kernel Equivalence:
 for every even `X >= 12`, every additive commutative group `A`, and every `f : ℕ → A` supported
-on `colPrimes580 X`, `(M f)_n = 0` holds on all `n ∈ rows580 X` if and only if `f` vanishes on
+on `colPrimesRefl X`, `(M f)_n = 0` holds on all `n ∈ rowsRefl X` if and only if `f` vanishes on
 `3 * p <= X` and pairs middle-third Goldbach primes `f(p) = f(X - p)`. -/
-theorem paper12_thm1_1_pascal580_binomial_matrix_kernel_iff
+theorem paper12_thm1_1_pascal_refl_binomial_matrix_kernel_iff
     {A : Type*} [AddCommGroup A]
     {X : ℕ} (hX12 : 12 ≤ X) (hXeven : Even X) (f : ℕ → A)
-    (hSupp : ∀ m, m ∉ colPrimes580 X → f m = 0) :
-    (∀ n ∈ rows580 X, pascalRowAction580 X f n = 0) ↔
-      (∀ p ∈ colPrimes580 X, 3 * p ≤ X → f p = 0) ∧
-      (∀ p ∈ colPrimes580 X, X < 3 * p →
-        (f p ≠ 0 → X - p ∈ colPrimes580 X ∧ X < 3 * (X - p)) ∧
+    (hSupp : ∀ m, m ∉ colPrimesRefl X → f m = 0) :
+    (∀ n ∈ rowsRefl X, pascalRowActionRefl X f n = 0) ↔
+      (∀ p ∈ colPrimesRefl X, 3 * p ≤ X → f p = 0) ∧
+      (∀ p ∈ colPrimesRefl X, X < 3 * p →
+        (f p ≠ 0 → X - p ∈ colPrimesRefl X ∧ X < 3 * (X - p)) ∧
         f p = f (X - p)) := by
   have hSymmIff :
-      (∀ n ∈ rows580 X, pascalRowAction580 X f n = 0) ↔
-        (∀ n, IsRow580 X n → evalCol580 X f n = evalCol580 X f (X - n)) := by
+      (∀ n ∈ rowsRefl X, pascalRowActionRefl X f n = 0) ↔
+        (∀ n, IsRowRefl X n → evalColRefl X f n = evalColRefl X f (X - n)) := by
     constructor
     · intro hMat n hn
       have hn1 : 1 ≤ n := by rcases hn with ⟨h1, _⟩ | ⟨h3, _⟩ <;> omega
       have hnX : n < X := by rcases hn with ⟨_, hX, _⟩ | ⟨_, hX, _⟩ <;> exact hX
       exact (paper12_thm1_1_row_action_zero_iff_reflection_symmetry (P_cut := 0) f hn1 hnX).2.mp
-        (hMat n (mem_rows580.mpr hn))
+        (hMat n (mem_rowsRefl.mpr hn))
     · intro hSymm n hn_mem
-      have hn : IsRow580 X n := mem_rows580.mp hn_mem
+      have hn : IsRowRefl X n := mem_rowsRefl.mp hn_mem
       have hn1 : 1 ≤ n := by rcases hn with ⟨h1, _⟩ | ⟨h3, _⟩ <;> omega
       have hnX : n < X := by rcases hn with ⟨_, hX, _⟩ | ⟨_, hX, _⟩ <;> exact hX
       exact (paper12_thm1_1_row_action_zero_iff_reflection_symmetry (P_cut := 0) f hn1 hnX).2.mpr
@@ -798,38 +798,38 @@ theorem paper12_thm1_1_pascal580_binomial_matrix_kernel_iff
   rw [hSymmIff]
   constructor
   · intro hSymm
-    have hSmall := paper12_thm1_1_small_col_zero_of_pascal580 hX12 hXeven f hSymm
+    have hSmall := paper12_thm1_1_small_col_zero_of_pascal_refl hX12 hXeven f hSymm
     refine ⟨hSmall, ?_⟩
     intro p hpQ hp3
-    have hpX : p < X := (mem_colPrimes580.mp hpQ).1
-    have hp_odd : Odd p := odd_of_mem_colPrimes580 hX12 hpQ
-    have hp_row : IsRow580 X p := Or.inl ⟨by omega, hpX, hp_odd⟩
-    have heq : f p = evalCol580 X f (X - p) := by
+    have hpX : p < X := (mem_colPrimesRefl.mp hpQ).1
+    have hp_odd : Odd p := odd_of_mem_colPrimesRefl hX12 hpQ
+    have hp_row : IsRowRefl X p := Or.inl ⟨by omega, hpX, hp_odd⟩
+    have heq : f p = evalColRefl X f (X - p) := by
       have h0 := hSymm p hp_row
-      rwa [evalCol580_prime_mem f hpQ] at h0
+      rwa [evalColRefl_prime_mem f hpQ] at h0
     have hXp_odd : Odd (X - p) := by
       rcases hXeven with ⟨a, ha⟩; rcases hp_odd with ⟨b, hb⟩; rw [Nat.odd_iff]; omega
-    have himp : f p ≠ 0 → X - p ∈ colPrimes580 X ∧ X < 3 * (X - p) := by
+    have himp : f p ≠ 0 → X - p ∈ colPrimesRefl X ∧ X < 3 * (X - p) := by
       intro hfp_ne
-      have hXp_ne : evalCol580 X f (X - p) ≠ 0 := by rw [← heq]; exact hfp_ne
-      rcases evalCol580_odd_of_small_zero f hSmall (by omega) (by omega) hXp_odd with
+      have hXp_ne : evalColRefl X f (X - p) ≠ 0 := by rw [← heq]; exact hfp_ne
+      rcases evalColRefl_odd_of_small_zero f hSmall (by omega) (by omega) hXp_odd with
           ⟨hQ, h3, _⟩ | ⟨h0, _⟩
       · exact ⟨hQ, h3⟩
       · exact False.elim (hXp_ne h0)
     refine ⟨himp, ?_⟩
-    by_cases hXpQ : X - p ∈ colPrimes580 X
-    · rw [heq, evalCol580_prime_mem f hXpQ]
+    by_cases hXpQ : X - p ∈ colPrimesRefl X
+    · rw [heq, evalColRefl_prime_mem f hXpQ]
     · have hfp0 : f p = 0 := by by_contra hne; exact hXpQ (himp hne).1
       rw [hfp0, hSupp (X - p) hXpQ]
   · rintro ⟨hSmall, hLarge⟩ n hn_row
     rcases hn_row with ⟨hn1, hnX, hn_odd⟩ | ⟨hn3, hnX, hn4⟩
     · have hXn_odd : Odd (X - n) := by
         rcases hXeven with ⟨a, ha⟩; rcases hn_odd with ⟨b, hb⟩; rw [Nat.odd_iff]; omega
-      rcases evalCol580_odd_of_small_zero f hSmall hn1 hnX hn_odd with
+      rcases evalColRefl_odd_of_small_zero f hSmall hn1 hnX hn_odd with
           ⟨hnQ, hn3, hfn_eq⟩ | ⟨hfn0, hfn_zero_if⟩
       · by_cases hfn_ne : f n = 0
         · rw [hfn_eq, hfn_ne]
-          rcases evalCol580_odd_of_small_zero f hSmall (by omega) (by omega) hXn_odd with
+          rcases evalColRefl_odd_of_small_zero f hSmall (by omega) (by omega) hXn_odd with
               ⟨hXnQ, hXn3, hfXn_eq⟩ | ⟨hfXn0, _⟩
           · rw [hfXn_eq]
             have hsym := (hLarge (X - n) hXnQ hXn3).2
@@ -838,10 +838,10 @@ theorem paper12_thm1_1_pascal580_binomial_matrix_kernel_iff
             rw [hsym, hfn_ne]
           · rw [hfXn0]
         · obtain ⟨himp, hfeq⟩ := hLarge n hnQ hn3
-          have hXnQ' : X - n ∈ colPrimes580 X := (himp hfn_ne).1
-          rw [hfn_eq, evalCol580_prime_mem f hXnQ', hfeq]
+          have hXnQ' : X - n ∈ colPrimesRefl X := (himp hfn_ne).1
+          rw [hfn_eq, evalColRefl_prime_mem f hXnQ', hfeq]
       · rw [hfn0]
-        rcases evalCol580_odd_of_small_zero f hSmall (by omega) (by omega) hXn_odd with
+        rcases evalColRefl_odd_of_small_zero f hSmall (by omega) (by omega) hXn_odd with
             ⟨hXnQ, hXn3, hfXn_eq⟩ | ⟨hfXn0, _⟩
         · rw [hfXn_eq]
           by_cases hfXn_ne : f (X - n) = 0
@@ -852,7 +852,7 @@ theorem paper12_thm1_1_pascal580_binomial_matrix_kernel_iff
             rw [hback] at hnQ hn3 hfeq
             rw [hfeq, hfn_zero_if hnQ hn3]
         · exact hfXn0.symm
-    · obtain ⟨h1, h2⟩ := evalCol580_four_row_eq_zero hX12 hXeven f hSmall hn3 hnX hn4
+    · obtain ⟨h1, h2⟩ := evalColRefl_four_row_eq_zero hX12 hXeven f hSmall hn3 hnX hn4
       rw [h1, h2]
 
 /-- Theorem 1.1(5): All-threshold `P_cut` (`α ∈ [0, 1/2]`) middle-third Goldbach kernel inclusion
@@ -864,7 +864,7 @@ theorem paper12_thm1_1_all_alpha_middle_third_goldbach_in_kernel
     (hpq_sum : p + q = X) (hpq_ne : p ≠ q)
     (hp3 : X < 3 * p) (hq3 : X < 3 * q)
     (v : A) :
-    ∀ n ∈ rows580 X, pascalRowActionCut X P_cut (goldbachSymVec p q v) n = 0 := by
+    ∀ n ∈ rowsRefl X, pascalRowActionCut X P_cut (goldbachSymVec p q v) n = 0 := by
   have hp_prime : Nat.Prime p := (Finset.mem_filter.mp hp_mem).2.1
   have hq_prime : Nat.Prime q := (Finset.mem_filter.mp hq_mem).2.1
   have eval_eq : ∀ m, 1 ≤ m → m < X →
@@ -884,7 +884,7 @@ theorem paper12_thm1_1_all_alpha_middle_third_goldbach_in_kernel
       have hrq : r ≠ q := fun h => hr_not (by simp [h])
       simp [hrp, hrq]
   intro n hn_mem
-  have hn_row : IsRow580 X n := mem_rows580.mp hn_mem
+  have hn_row : IsRowRefl X n := mem_rowsRefl.mp hn_mem
   have hn1 : 1 ≤ n := by rcases hn_row with ⟨h1, _⟩ | ⟨h3, _⟩ <;> omega
   have hnX : n < X := by rcases hn_row with ⟨_, hX, _⟩ | ⟨_, hX, _⟩ <;> exact hX
   have hXn1 : 1 ≤ X - n := by omega
@@ -1093,25 +1093,25 @@ theorem paper12_thm1_1_odd_modulus_p3_and_p_ge5_contraction_descent
   exact ⟨hq0_ge3, hq0_lep1, by omega, by omega⟩
 
 /-- Theorem 1.1(8): Small-`X` outer-third Goldbach witness `X = 38 = 7 + 31` (`3 * 7 < 38 < 76 < 3 * 31`):
-both `7` and `31` belong to `colPrimes580 38` and sum to `38`, yet the outer-third vector
-`goldbachSymVec 7 31 (1 : ℤ)` fails to vanish on the 4-multiple row `28 ∈ rows580 38`. -/
+both `7` and `31` belong to `colPrimesRefl 38` and sum to `38`, yet the outer-third vector
+`goldbachSymVec 7 31 (1 : ℤ)` fails to vanish on the 4-multiple row `28 ∈ rowsRefl 38`. -/
 theorem paper12_thm1_1_small_X38_outer_third_goldbach_witness :
-    7 ∈ colPrimes580 38 ∧
-    31 ∈ colPrimes580 38 ∧
+    7 ∈ colPrimesRefl 38 ∧
+    31 ∈ colPrimesRefl 38 ∧
     7 + 31 = 38 ∧
     (3 * 7 < 38 ∧ 38 < 76 ∧ 76 < 3 * 31) ∧
-    28 ∈ rows580 38 ∧
-    pascalRowAction580 38 (goldbachSymVec 7 31 (1 : ℤ)) 28 = -1 := by
-  have h7 : 7 ∈ colPrimes580 38 := by decide
-  have h31 : 31 ∈ colPrimes580 38 := by decide
-  have h28 : 28 ∈ rows580 38 := by decide
+    28 ∈ rowsRefl 38 ∧
+    pascalRowActionRefl 38 (goldbachSymVec 7 31 (1 : ℤ)) 28 = -1 := by
+  have h7 : 7 ∈ colPrimesRefl 38 := by decide
+  have h31 : 31 ∈ colPrimesRefl 38 := by decide
+  have h28 : 28 ∈ rowsRefl 38 := by decide
   refine ⟨h7, h31, by norm_num, ⟨by norm_num, by norm_num, by norm_num⟩, h28, ?_⟩
   have heval : ∀ m : ℕ,
-      evalCol580 38 (goldbachSymVec 7 31 (1 : ℤ)) m =
+      evalColRefl 38 (goldbachSymVec 7 31 (1 : ℤ)) m =
         (padicValNat 7 m : ℤ) + (padicValNat 31 m : ℤ) := by
     intro m
-    unfold evalCol580 goldbachSymVec
-    have hsub : ({7, 31} : Finset ℕ) ⊆ colPrimes580 38 := by
+    unfold evalColRefl goldbachSymVec
+    have hsub : ({7, 31} : Finset ℕ) ⊆ colPrimesRefl 38 := by
       intro r hr
       rcases Finset.mem_insert.mp hr with rfl | hr31
       · exact h7
@@ -1123,13 +1123,13 @@ theorem paper12_thm1_1_small_X38_outer_third_goldbach_witness :
       have hr7 : r ≠ 7 := fun h => hr_not (by simp [h])
       have hr31 : r ≠ 31 := fun h => hr_not (by simp [h])
       simp [hr7, hr31]
-  have hact : pascalRowAction580 38 (goldbachSymVec 7 31 (1 : ℤ)) 28 =
-      evalCol580 38 (goldbachSymVec 7 31 (1 : ℤ)) 10 -
-      evalCol580 38 (goldbachSymVec 7 31 (1 : ℤ)) 28 := by
-    unfold pascalRowAction580 evalCol580
+  have hact : pascalRowActionRefl 38 (goldbachSymVec 7 31 (1 : ℤ)) 28 =
+      evalColRefl 38 (goldbachSymVec 7 31 (1 : ℤ)) 10 -
+      evalColRefl 38 (goldbachSymVec 7 31 (1 : ℤ)) 28 := by
+    unfold pascalRowActionRefl evalColRefl
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl (fun p hp => ?_)
-    have hp_prime : Nat.Prime p := (mem_colPrimes580.mp hp).2.1
+    have hp_prime : Nat.Prime p := (mem_colPrimesRefl.mp hp).2.1
     have hjump := (paper12_thm1_1_adjacent_binomial_valuation_jump
       (X := 38) (n := 28) hp_prime (by omega) (by omega)).2
     have h38_28 : 38 - 28 = 10 := by norm_num
@@ -1155,7 +1155,7 @@ theorem paper12_thm1_1_small_X38_outer_third_goldbach_witness :
 /-- Theorem 1.2(1): Universal Prime-Modulus Cokernel Torsion Factorization:
 every multiplicative-to-additive homomorphism `φ : (ZMod P)ˣ →* Multiplicative A` vanishing on
 `-1` and `u2` (`2 mod P`) factors uniquely through `(ZMod P)ˣ ⧸ Subgroup.closure {-1, u2}`. -/
-theorem paper12_thm1_2_prime_modulus_torsion580_factors_through_neg_one_two_quotient
+theorem paper12_thm1_2_prime_modulus_torsion_refl_factors_through_neg_one_two_quotient
     {P : ℕ} {A : Type*} [AddCommGroup A]
     (u2 : (ZMod P)ˣ)
     (φ : (ZMod P)ˣ →* Multiplicative A)
@@ -1257,7 +1257,7 @@ theorem paper12_thm1_2_quotient_order_divides_totient_and_annihilates_torsion
   simp only [Nat.card_eq_fintype_card] at hlag
   have hdvd : Fintype.card ((ZMod P)ˣ ⧸ H) ∣ Fintype.card (ZMod P)ˣ := ⟨Fintype.card H, hlag⟩
   obtain ⟨hle, _⟩ :=
-    paper12_thm1_2_prime_modulus_torsion580_factors_through_neg_one_two_quotient u2 φ hneg1 hu2
+    paper12_thm1_2_prime_modulus_torsion_refl_factors_through_neg_one_two_quotient u2 φ hneg1 hu2
   let ψ : ((ZMod P)ˣ ⧸ H) →* Multiplicative A := QuotientGroup.lift H φ hle
   refine ⟨hdvd, ?_⟩
   intro g
@@ -1266,7 +1266,7 @@ theorem paper12_thm1_2_quotient_order_divides_totient_and_annihilates_torsion
 
 /-- Theorem 1.2(4): Non-Wieferich Hensel kernel-generation verification across all five benchmark
 primes `P ∈ {7, 17, 23, 31, 73}`: `(2 ^ (P - 1)) % (P ^ 2) ≠ 1` and `((2 ^ (P - 1) - 1) / P)` is
-coprime to `P`, certifying `T_{580,0}(2 P^a) ≅ (ZMod P)ˣ ⧸ ⟨-1, 2⟩` for all `a >= 1`. -/
+coprime to `P`, certifying `T_{\mathrm{refl},0}(2 P^a) ≅ (ZMod P)ˣ ⧸ ⟨-1, 2⟩` for all `a >= 1`. -/
 theorem paper12_thm1_2_non_wieferich_hensel_lift_benchmarks :
     ((2 ^ 6) % (7 ^ 2) ≠ 1 ∧ Nat.Coprime ((2 ^ 6 - 1) / 7) 7) ∧
     ((2 ^ 16) % (17 ^ 2) ≠ 1 ∧ Nat.Coprime ((2 ^ 16 - 1) / 17) 17) ∧

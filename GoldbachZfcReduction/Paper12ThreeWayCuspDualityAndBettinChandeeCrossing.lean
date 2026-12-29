@@ -11,11 +11,11 @@ Standalone Lean 4 v4.15.0 + Mathlib4 v4.15.0 pure-ZFC formalization of Theorem 1
 - `(∞, 1 / a'_1)` additive-reciprocity bijection and three-way `GL(2)` Kuznetsov dual spectral
   invariance (`3 / 2 + u + θ - (x1 + x2)`),
 - Pure-ZFC modular-inverse reciprocity quotient uniqueness and `1 / (2V)` torus well-spacing,
-- `GL(2)` Kuznetsov `69D` `10.4x` two-slot contraction, Row-2 algebraic isolation, and two-slot
+- `GL(2)` Kuznetsov three-tier Buchstab polytope `10.4x` two-slot contraction, Row-2 algebraic isolation, and two-slot
   Bezout-Kuznetsov-Weil Fourier-Motzkin dispersion (`72.30%` Row-2 elimination vs Row-3 barrier),
 - Bettin-Chandee True-Prime-Tag Super-Halfway Single-Slot Crossing
   `max ((2 + 17 * σ) / 22) ((22 * σ - 3) / 17) < σ ↔ σ ∈ (2/5, 3/5)` eliminating the `σ = 1/2`
-  barrier for true prime tags `ν_d = P(d)`, crossing point `σ_* = 20 / 39`, and `69C` savings,
+  barrier for true prime tags `ν_d = P(d)`, crossing point `σ_* = 20 / 39`, and super-halfway Type-II savings,
 - Short-divisor rough blindness + hybrid `+2` double-tag cancellation, least-prime sieve-budget
   dichotomy `x1 > 1/3 + 2*u`, single-tag pigeonhole Lichtman `v`-cancellation above level `1/2`,
   3-regime `v`-adaptive double-tag Lichtman + heterogeneous rough cancellation, global
@@ -237,10 +237,10 @@ theorem paper12_thm1_6_modular_inverse_reciprocity_torus_well_spacing
     rw [h2] at hmul
     exact absurd (lt_of_le_of_lt hmul hV_abs.2) (lt_irrefl ((V : ℝ) - 3 / 2))
 
-/-- Theorem 1.6(5): `GL(2)` Kuznetsov `69D` Two-Slot `10.4x` Contraction:
+/-- Theorem 1.6(5): `GL(2)` Kuznetsov three-tier Buchstab polytope Two-Slot `10.4x` Contraction:
 certifies `1 / 2 + u + 7 / 64 <= 0.693875 < 0.694` on `u <= 0.0845`, power saving `<= 0.999875 < 1`
 for `x1 + x2 >= 0.694`, `> 10.4x` Row-1 eliminated-band gain, and `x3_s + T_s > 0.306`. -/
-theorem paper12_thm1_6_dual_kuznetsov_69d_two_slot_contraction
+theorem paper12_thm1_6_dual_kuznetsov_polytope_two_slot_contraction
     (u x1 x2 x1_s x2_s x3_s T_s : ℝ)
     (hu_hi : u ≤ 845 / 10000)
     (hx12_kill : 694 / 1000 ≤ x1 + x2)
@@ -257,7 +257,7 @@ theorem paper12_thm1_6_dual_kuznetsov_69d_two_slot_contraction
          ⟨by norm_num, by linarith only [hrow1_sum, hrow1_surv]⟩⟩
 
 /-- Theorem 1.6(6): Pure-ZFC Row-2 Algebraic Two-Slot Isolation:
-every `69D` Row-2 box (`x1_r2 < 0.3902`, `x4_r2 <= x3_r2`, `x1_r2 + x4_r2 > 0.5725`, `T_r2 >= 0`)
+every three-tier Buchstab polytope Row-2 box (`x1_r2 < 0.3902`, `x4_r2 <= x3_r2`, `x1_r2 + x4_r2 > 0.5725`, `T_r2 >= 0`)
 satisfies `x1_r2 + x2_r2 < 2 * x1_r2 - 0.145 < 0.6354 < 0.693875`. -/
 theorem paper12_thm1_6_row2_algebraic_two_slot_isolation
     (x1_r2 x2_r2 x3_r2 x4_r2 T_r2 : ℝ)
@@ -275,7 +275,7 @@ theorem paper12_thm1_6_row2_algebraic_two_slot_isolation
 
 /-- Theorem 1.6(7): Two-Slot Bezout-Kuznetsov-Weil Fourier-Motzkin Dispersion equivalences
 `xb + x0 / 2 < 25 / 128` and `x1 + 11 * xb + 6 * x0 < 4 - 2 * σ - 7 / 16` eliminating `72.30%`
-of `69D` Row 2, contrasted against the Row-3 3-slot `GL(2)` level barrier. -/
+of three-tier Buchstab polytope Row 2, contrasted against the Row-3 3-slot `GL(2)` level barrier. -/
 theorem paper12_thm1_6_bezout_kuznetsov_weil_fourier_motzkin_row2_breakthrough
     (x1 xb σ x0 x1_r3 x4_r3 x5_r3 : ℝ)
     (hr3_1 : 145 / 1000 ≤ x1_r3)
@@ -362,10 +362,10 @@ theorem paper12_thm1_6_bettin_chandee_crossing_point_and_determinant_margins
   exact ⟨⟨hcross_iff, by norm_num, by norm_num⟩,
          ⟨by linarith only [hx_pair.1], by linarith only [hx_pair.2]⟩⟩
 
-/-- Theorem 1.6(10): Uniform Bettin-Chandee `69C` above-half window savings (`1/2 < σ <= 0.556`
+/-- Theorem 1.6(10): Uniform Bettin-Chandee super-halfway Type-II above-half window savings (`1/2 < σ <= 0.556`
 saves `> 1 / 44` on Branch 1 and `>= 11 / 850` on Branch 2) and explicit sub-`σ` evaluations
 across `[0.42, 0.58]` (including `σ = 1 / 2` -> `21 / 44 < 1 / 2`). -/
-theorem paper12_thm1_6_bettin_chandee_69c_window_uniform_savings
+theorem paper12_thm1_6_bettin_chandee_above_half_window_uniform_savings
     (σ : ℝ)
     (hσ_lo : (1 : ℝ) / 2 < σ)
     (hσ_hi : σ ≤ 556 / 1000) :
@@ -404,20 +404,20 @@ theorem paper12_thm1_6_short_divisor_rough_blindness_and_hybrid_double_tag
 
 /-- Theorem 1.6(12): `x1 > 1 / 3 + 2 * u` Least-Prime Sieve-Budget Dichotomy:
 `∃ ζ >= 2 * u` satisfying `u + 1 / 2 - (3 / 2) * x1 + ζ < 0` iff `1 / 3 + 2 * u < x1`,
-closing `u <= 0.0468, x1 >= 0.4270` and proving impossibility on `69D` (`u >= 0.0840, x1 <= 0.4275`). -/
+closing `u <= 0.0468, x1 >= 0.4270` and proving impossibility on three-tier Buchstab polytope (`u >= 0.0840, x1 <= 0.4275`). -/
 theorem paper12_thm1_6_least_prime_sieve_budget_dichotomy
-    (u x1 u_sm x1_sm u_69d x1_69d : ℝ)
+    (u x1 u_sm x1_sm u_poly x1_poly : ℝ)
     (hu_sm : u_sm ≤ 468 / 10000)
     (hx1_sm : 4270 / 10000 ≤ x1_sm)
-    (hu_69d : 840 / 10000 ≤ u_69d)
-    (hx1_69d : x1_69d ≤ 4275 / 10000) :
+    (hu_poly : 840 / 10000 ≤ u_poly)
+    (hx1_poly : x1_poly ≤ 4275 / 10000) :
     ((∃ ζ : ℝ, 2 * u ≤ ζ ∧ u + 1 / 2 - (3 / 2) * x1 + ζ < 0) ↔ (1 : ℝ) / 3 + 2 * u < x1) ∧
     (u_sm + 1 / 2 - (3 / 2) * x1_sm + 2 * u_sm < 0) ∧
-    (∀ ζ : ℝ, u_69d ≤ ζ → ¬ (u_69d + 1 / 2 - (3 / 2) * x1_69d + ζ < 0)) := by
+    (∀ ζ : ℝ, u_poly ≤ ζ → ¬ (u_poly + 1 / 2 - (3 / 2) * x1_poly + ζ < 0)) := by
   refine ⟨⟨fun ⟨ζ, hlo, hhi⟩ => by linarith only [hlo, hhi],
            fun hx => ⟨2 * u, le_refl _, by linarith only [hx]⟩⟩,
           by linarith only [hu_sm, hx1_sm],
-          fun ζ hζ hlt => by linarith only [hu_69d, hx1_69d, hζ, hlt]⟩
+          fun ζ hζ hlt => by linarith only [hu_poly, hx1_poly, hζ, hlt]⟩
 
 /-- Theorem 1.6(13): Single-Tag Above-Half Pigeonhole Lichtman `v`-Cancellation:
 exact cancellation of source convolution scale `v` across all three `68C` Lichtman inequalities
